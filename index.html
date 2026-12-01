@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stock valuation tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* VOICE: an analyst's datasheet, exact and calm, numbers first.
+   IDEA: an equity research tear sheet: one company, one verdict, every model on one page.
+   PICTURE: the lifecycle curve with the company pinned on it, and a football-field of fair values against today's price.
+   COLOUR and TYPE: cobalt title strip, white, black, pale cobalt zones; Space Grotesk titles, Inter body.
+   LAYOUT: strip with search, verdict band (lifecycle + football field), then a dense grid of model panels. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d14,#e8ebf5);--mut:light-dark(#5a6072,#9aa1b8);--zone:light-dark(#eef2ff,#121831);--line:light-dark(#d6dcf0,#252c4a);--co:#1240e0;--co2:light-dark(#1240e0,#7d97ff);--bear:light-dark(#b42318,#ff8a7a);--bull:light-dark(#067647,#5fd39a);--card:light-dark(#fff,#0e1224)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h2{font-size:20px}h3{font-size:16px}
+.strip{background:var(--co);color:#fff;padding:14px max(5vw,16px);display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.strip h1{font-size:22px;margin-right:auto}
+.strip form{display:flex;gap:8px;flex-wrap:wrap}
+input,select,button{font:inherit;font-size:16px}
+input,select{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+.strip input{width:11em;text-transform:uppercase;border-color:#fff}
+button{min-height:44px;padding:8px 14px;border-radius:6px;border:1px solid var(--co2);background:var(--card);color:var(--co2);cursor:pointer;font-weight:600}
+.strip button{background:#fff;color:var(--co);border-color:#fff}
+.strip .ghost{background:transparent;color:#fff}
+:focus-visible{outline:3px solid #ffb800;outline-offset:2px}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.zone{background:var(--zone)}
+.note{font-size:13px;color:var(--mut)}
+.msg{padding:10px 14px;border-radius:6px;background:var(--zone);border:1px solid var(--line);margin-bottom:14px;font-size:14px}
+.msg:empty{display:none}
+.head{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;margin-bottom:18px}
+.head h2{font-size:clamp(26px,4vw,40px);text-wrap:balance}
+.big{font-family:"Space Grotesk";font-size:clamp(22px,3vw,30px);font-weight:600;white-space:nowrap}
+.seg{display:inline-flex;border:1px solid var(--co2);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-width:6.5em}
+.seg button[aria-pressed=true]{background:var(--co2);color:var(--bg)}
+.verdict{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.fig{position:relative;min-height:170px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.phases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;font-size:13px;text-align:center;margin-top:6px}
+.phases span{padding:4px 2px;border-radius:4px;color:var(--mut)}
+.phases span.on{background:var(--co2);color:var(--bg);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{border:1px solid var(--co2);color:var(--co2);border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600}
+.chip.off{border-color:var(--line);color:var(--mut);font-weight:400;text-decoration:line-through}
+ul.sig{margin:8px 0 0;padding-left:18px;font-size:14px}
+.ff{position:relative;margin-top:8px}
+.ffrow{display:grid;grid-template-columns:8.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;min-height:34px;font-size:14px}
+.ffrow.dim{opacity:.45}
+.track{position:relative;height:18px}
+.rng{position:absolute;top:3px;height:12px;border-radius:3px;background:var(--co2);opacity:.35}
+.dot{position:absolute;top:0;width:4px;height:18px;margin-left:-2px;background:var(--co2);border-radius:2px}
+.px{position:absolute;top:-6px;bottom:-6px;width:0;border-left:2px dashed var(--ink);z-index:1}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-weight:600;color:var(--mut);font-size:13px}
+tr.rec td:first-child{font-weight:600;color:var(--co2)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:14px;margin-top:10px}
+.kv b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin-top:10px}
+.inputs label{font-size:13px;color:var(--mut);display:grid;gap:2px}
+.inputs input{width:100%}
+.res{font-family:"Space Grotesk";font-size:28px;font-weight:600;margin-top:10px;white-space:nowrap}
+.up{color:var(--bull)}.dn{color:var(--bear)}
+.proj{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
+.proj div{border-top:3px solid var(--line);padding-top:6px}
+.proj .b{border-color:var(--bear)}.proj .c{border-color:var(--co2)}.proj .u{border-color:var(--bull)}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+textarea{width:100%;min-height:220px;font:13px/1.4 ui-monospace,monospace;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+.dlg{display:none;margin-top:12px}.dlg.open{display:block}
+.scroll{overflow-x:auto}
+@media(max-width:860px){.verdict{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.ffrow{grid-template-columns:6.5em minmax(0,1fr) 4.8em}.inputs{grid-template-columns:minmax(0,1fr)}.seg button{min-width:0;flex:1}.seg{display:flex}}
+@media(prefers-reduced-motion:no-preference){.rng,.dot{transition:left .35s,width .35s}}
+</style>
+</head>
+<body>
+<header class="strip">
+  <h1>Stock valuation</h1>
+  <form id="search" autocomplete="off">
+    <input id="tick" aria-label="Ticker" placeholder="Ticker, e.g. AAPL" list="samples">
+    <datalist id="samples"></datalist>
+    <button type="submit">Analyse</button>
+  </form>
+</header>
+<main>
+<section class="band">
+  <div class="wrap">
+    <div class="msg" id="msg" role="status"></div>
+    <div class="head">
+      <h2 id="name">Loading…</h2>
+      <span class="big" id="price"></span>
+      <span class="note" id="meta"></span>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px">
+      <span class="note">Analyst scenario</span>
+      <div class="seg" role="group" aria-label="Analyst scenario">
+        <button data-s="low">Bear</button><button data-s="avg">Consensus</button><button data-s="high">Bull</button>
+      </div>
+      <span class="note" id="scnote"></span>
+    </div>
+    <div class="verdict">
+      <div class="panel">
+        <h3>Lifecycle phase: <span id="phase"></span></h3>
+        <div class="fig" id="lc"><svg aria-hidden="true"></svg></div>
+        <div class="phases" id="phases"></div>
+        <p class="note" style="margin:10px 0 0" id="conf"></p>
+        <div class="chips" id="recs"></div>
+        <ul class="sig" id="sig"></ul>
+      </div>
+      <div class="panel">
+        <h3>Fair value by method <span class="note">(bar: bear to bull, mark: consensus, dashed: price)</span></h3>
+        <div class="ff" id="ff"></div>
+        <p class="note" id="ffnote"></p>
+        <h3 style="margin-top:18px">Projected price, <span id="pyear"></span></h3>
+        <div class="proj" id="proj"></div>
+        <p class="note" id="projnote"></p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="band zone">
+  <div class="wrap grid">
+    <div class="panel">
+      <h3>Discounted cash flow</h3>
+      <div class="inputs">
+        <label>Discount rate %<input id="i_r" type="number" step="0.1"></label>
+        <label>Terminal growth %<input id="i_g" type="number" step="0.1"></label>
+        <label>Target FCF margin %<input id="i_m" type="number" step="0.5"></label>
+        <label>Forecast years<input id="i_n" type="number" min="5" max="15" step="1"></label>
+      </div>
+      <div class="res" id="dcf"></div>
+      <div class="kv" id="dcfkv"></div>
+    </div>
+    <div class="panel">
+      <h3>Reverse DCF</h3>
+      <p class="note">The revenue growth the market is pricing in at today's price, with the same discount rate, margin path and terminal growth.</p>
+      <div class="res" id="rdcf"></div>
+      <div class="kv" id="rdcfkv"></div>
+    </div>
+    <div class="panel">
+      <h3>Dividend discount model</h3>
+      <p class="note">Two stages: dividends grow with analyst EPS growth for 5 years, then at terminal growth.</p>
+      <div class="res" id="ddm"></div>
+      <div class="kv" id="ddmkv"></div>
+    </div>
+    <div class="panel">
+      <h3>Multiples</h3>
+      <div class="scroll"><table id="mult"></table></div>
+      <p class="note">Highlighted rows are recommended for this lifecycle phase. Target multiples drive the fair values above.</p>
+      <div class="inputs">
+        <label>Target P/E<input id="t_pe" type="number" step="0.5"></label>
+        <label>Target EV/EBITDA<input id="t_ee" type="number" step="0.5"></label>
+        <label>Target EV/Sales<input id="t_es" type="number" step="0.25"></label>
+        <label>Target P/FCF<input id="t_pf" type="number" step="0.5"></label>
+      </div>
+    </div>
+    <div class="panel" style="grid-column:1/-1">
+      <h3>Analyst estimates</h3>
+      <div class="scroll"><table id="est"></table></div>
+      <div class="scroll" style="margin-top:14px"><table id="hist"></table></div>
+      <details>
+        <summary>Edit or paste company data (JSON)</summary>
+        <p class="note">Money in millions, per-share values in the trading currency. Paste data from any source in this shape and press Apply.</p>
+        <textarea id="json" spellcheck="false"></textarea>
+        <button id="apply" type="button">Apply data</button>
+      </details>
+    </div>
+  </div>
+</section>
+<footer class="band"><div class="wrap note">Sample tickers are fictional companies built to show each lifecycle phase. Models are simplified for screening and are not investment advice. Live data: Financial Modeling Prep (profile, statements, analyst estimates, price targets).</div></footer>
+</main>
+
+<script id="calc">
+const TAX=0.21,RF=0.0425,ERP=0.045;
+const PH=[
+ {k:'startup',n:'Start-up',rec:['EV/Sales','P/S','Reverse DCF','Analyst targets'],tm:{pe:0,ee:0,es:6,pf:0},fcf:.15},
+ {k:'hyper',n:'Hyper growth',rec:['EV/Sales','P/S','Rule of 40','Reverse DCF','DCF','Analyst targets'],tm:{pe:0,ee:0,es:8,pf:0},fcf:.22},
+ {k:'oplev',n:'Operating leverage',rec:['Fwd P/E','PEG','EV/EBITDA','P/FCF','DCF','Reverse DCF','Analyst targets'],tm:{pe:28,ee:20,es:6,pf:28},fcf:.24},
+ {k:'capret',n:'Capital return',rec:['P/E','Fwd P/E','P/FCF','DDM','DCF','Shareholder yield','Analyst targets'],tm:{pe:18,ee:12,es:2.5,pf:18},fcf:0},
+ {k:'decline',n:'Decline',rec:['EV/EBITDA','P/FCF','DDM','DCF','Analyst targets'],tm:{pe:9,ee:6,es:.8,pf:8},fcf:0}];
+const MODEL={DCF:'DCF',DDM:'DDM','P/E':'Fwd P/E','EV/EBITDA':'EV/EBITDA','EV/Sales':'EV/Sales','P/FCF':'P/FCF','Analyst targets':'Analyst targets'};
+const last=a=>a[a.length-1];
+const clip=(x,a,b)=>Math.max(a,Math.min(b,x));
+function derive(c){
+  const h=c.history,L=last(h),P=h[h.length-2]||L,F=h[0];
+  const yrs=h.length-1;
+  const gH=P.revenue>0?L.revenue/P.revenue-1:0;
+  const cagr=yrs>0&&F.revenue>0?(L.revenue/F.revenue)**(1/yrs)-1:gH;
+  const om=L.opIncome/L.revenue,omF=F.opIncome/F.revenue;
+  const fm=L.fcf/L.revenue;
+  const mc=c.price*c.shares,ev=mc+c.netDebt;
+  const ret=(L.dividends||0)+(L.buybacks||0);
+  const e=c.estimates[0];
+  const gF=e&&e.revenue?e.revenue.avg/L.revenue-1:gH;
+  return {L,gH,cagr,om,omTrend:om-omF,fm,mc,ev,ret,payout:L.fcf>0?ret/L.fcf:0,shy:mc>0?ret/mc:0,gF,ebm:L.ebitda/L.revenue,dps:(L.dividends||0)/c.shares};
+}
+function classify(c,d){
+  const g=(d.gH+d.cagr+d.gF)/3;
+  const s={startup:0,hyper:0,oplev:0,capret:0,decline:0};
+  if(d.L.revenue<150)s.startup+=2;
+  if(d.om<-0.2)s.startup+=2;
+  if(d.L.fcf<0)s.startup+=1;
+  if(g>=0.25)s.hyper+=3;
+  if(d.om<0.12)s.hyper+=1;
+  if(d.L.revenue>=150&&g>=0.2)s.hyper+=1;
+  if(g>=0.08&&g<0.25)s.oplev+=3;
+  if(d.omTrend>0.02&&d.om>0)s.oplev+=2;
+  if(d.om>0.05&&g>=0.08)s.oplev+=1;
+  if(g>=0&&g<0.08)s.capret+=3;
+  if(d.om>0.1)s.capret+=1;
+  if(d.payout>0.4||d.shy>0.025)s.capret+=2;
+  if(g<0)s.decline+=3;
+  if(d.omTrend<-0.02)s.decline+=1;
+  if(d.gF<0)s.decline+=1;
+  const order=PH.map(p=>p.k).sort((a,b)=>s[b]-s[a]);
+  const tot=Object.values(s).reduce((a,b)=>a+b,0)||1;
+  return {k:order[0],second:order[1],score:s,conf:s[order[0]]/tot,g};
+}
+// revenue and EPS paths for a scenario
+function paths(c,sc){
+  const L=last(c.history);
+  return c.estimates.map(e=>({year:e.year,rev:e.revenue?e.revenue[sc]:null,eps:e.eps?e.eps[sc]:null,ebitda:e.ebitda?e.ebitda[sc]:null})).filter(p=>p.rev!=null);
+}
+function epsCagr(c,sc){
+  const L=last(c.history),p=paths(c,sc).filter(x=>x.eps!=null);
+  if(!p.length)return null;
+  const e1=last(p).eps,n=p.length;
+  if(L.eps>0&&e1>0)return (e1/L.eps)**(1/n)-1;
+  if(p.length>1&&p[0].eps>0&&e1>0)return (e1/p[0].eps)**(1/(n-1))-1;
+  return null;
+}
+// DCF on free cash flow; growthOverride replaces the revenue path with one constant rate (reverse DCF)
+function dcf(c,sc,a,growthOverride){
+  const L=last(c.history),n=a.n,r=a.r,gT=a.g;
+  const p=paths(c,sc);
+  const m0=clip(L.fcf/L.revenue,-1,0.6);
+  let rev=L.revenue,pv=0,fcf=0,rows=[];
+  const lastG=p.length?(last(p).rev/(p.length>1?p[p.length-2].rev:L.revenue)-1):0.05;
+  for(let t=1;t<=n;t++){
+    let g;
+    if(growthOverride!=null)g=growthOverride;
+    else if(t<=p.length){g=p[t-1].rev/rev-1}
+    else{const k=(t-p.length)/(n-p.length);g=lastG+(gT-lastG)*k}
+    rev=rev*(1+g);
+    const m=m0+(a.m-m0)*(t/n);
+    fcf=rev*m;
+    pv+=fcf/(1+r)**t;
+    rows.push({t,rev,m,fcf});
+  }
+  if(r<=gT)return null;
+  const tv=fcf*(1+gT)/(r-gT),pvtv=tv/(1+r)**n;
+  const ev=pv+pvtv,eq=ev-c.netDebt;
+  return {value:eq/c.shares,ev,pv,pvtv,tvShare:pvtv/ev,rows};
+}
+function reverseDcf(c,a){
+  let lo=-0.5,hi=1.5;
+  const f=g=>{const x=dcf(c,'avg',a,g);return x?x.value-c.price:NaN};
+  if(!(f(lo)<0&&f(hi)>0))return null;
+  for(let i=0;i<80;i++){const mid=(lo+hi)/2;if(f(mid)>0)hi=mid;else lo=mid}
+  return (lo+hi)/2;
+}
+function ddm(c,d,sc,a){
+  if(!(d.dps>0))return null;
+  const g1=clip(epsCagr(c,sc)??a.g,-0.1,0.25),r=a.r,gT=a.g;
+  if(r<=gT)return null;
+  let dv=d.dps,pv=0;
+  for(let t=1;t<=5;t++){dv*=1+g1;pv+=dv/(1+r)**t}
+  const tv=dv*(1+gT)/(r-gT);
+  return {value:pv+tv/(1+r)**5,g1};
+}
+function multiples(c,d,sc){
+  const L=d.L,p=paths(c,sc),p1=p[0]||{};
+  const fRev=p1.rev??L.revenue,fEps=p1.eps??null;
+  const fEbitda=p1.ebitda??fRev*d.ebm,fFcf=fRev*d.fm;
+  const ec=epsCagr(c,sc);
+  const pe=L.eps>0?c.price/L.eps:null,fpe=fEps>0?c.price/fEps:null;
+  return {
+    'P/E':pe,'Fwd P/E':fpe,'PEG':fpe&&ec>0?fpe/(ec*100):null,
+    'P/S':d.mc/L.revenue,'EV/Sales':d.ev/L.revenue,'Fwd EV/Sales':d.ev/fRev,
+    'EV/EBITDA':L.ebitda>0?d.ev/L.ebitda:null,'Fwd EV/EBITDA':fEbitda>0?d.ev/fEbitda:null,
+    'P/FCF':L.fcf>0?d.mc/L.fcf:null,'Rule of 40':(d.gH+d.fm)*100,
+    'Shareholder yield':d.shy*100,'Dividend yield':d.dps/c.price*100,
+    _f:{fRev,fEps,fEbitda,fFcf}
+  };
+}
+function fairValues(c,d,sc,a,tm){
+  const m=multiples(c,d,sc),f=m._f,out={};
+  const x=dcf(c,sc,a);out.DCF=x?x.value:null;
+  const y=ddm(c,d,sc,a);out.DDM=y?y.value:null;
+  out['P/E']=tm.pe>0&&f.fEps>0?tm.pe*f.fEps:null;
+  out['EV/EBITDA']=tm.ee>0&&f.fEbitda>0?(tm.ee*f.fEbitda-c.netDebt)/c.shares:null;
+  out['EV/Sales']=tm.es>0?(tm.es*f.fRev-c.netDebt)/c.shares:null;
+  out['P/FCF']=tm.pf>0&&f.fFcf>0?tm.pf*f.fFcf/c.shares:null;
+  out['Analyst targets']=c.targets?c.targets[sc]:null;
+  for(const k in out)if(out[k]!=null&&!(out[k]>0))out[k]=null;
+  return out;
+}
+function projection(c,d,sc,tm,phase){
+  const p=paths(c,sc),e=last(p);
+  if(!e)return null;
+  const n=p.length;
+  let v=null,how;
+  if((phase==='oplev'||phase==='capret'||phase==='decline')&&e.eps>0&&tm.pe>0){v=e.eps*tm.pe;how='P/E'}
+  else if(tm.es>0){v=(e.rev*tm.es-c.netDebt)/c.shares;how='EV/Sales'}
+  if(!(v>0))return {year:e.year,value:null,how};
+  return {year:e.year,value:v,how,cagr:(v/c.price)**(1/n)-1};
+}
+</script>
+
+<script id="data">
+// Fictional sample companies, one per lifecycle phase. Money in millions.
+function mk(o){
+  const h=[];let rev=o.rev0;
+  for(let i=0;i<4;i++){
+    if(i)rev*=1+o.g[i-1];
+    const op=rev*o.om[i],ni=op>0?op*(1-TAX):op,fcf=rev*o.fm[i];
+    h.push({year:2022+i,revenue:rev,grossProfit:rev*o.gm,opIncome:op,netIncome:ni,eps:ni/o.shares,ebitda:op+rev*o.da,fcf,dividends:fcf>0?fcf*o.ret[0]:0,buybacks:fcf>0?fcf*o.ret[1]:0});
+  }
+  const L=last(h),est=[];let r=L.revenue,om=o.om[3];
+  for(let i=0;i<3;i++){
+    r*=1+o.eg[i];om+=(o.omT-o.om[3])/3;
+    const k=o.sp*(i+1),eps=(om>0?r*om*(1-TAX):r*om)/o.shares,eb=r*(om+o.da);
+    est.push({year:2026+i,revenue:{low:r*(1-k),avg:r,high:r*(1+k)},eps:{low:eps-Math.abs(eps)*2*k,avg:eps,high:eps+Math.abs(eps)*2*k},ebitda:{low:eb*(1-1.5*k),avg:eb,high:eb*(1+1.5*k)},analysts:o.na});
+  }
+  return {ticker:o.t,name:o.name,sector:o.sector,currency:'USD',price:o.price,shares:o.shares,beta:o.beta,netDebt:o.nd,history:h,estimates:est,targets:{low:o.tg[0],avg:o.tg[1],high:o.tg[2]},sample:true};
+}
+const SAMPLES=[
+ mk({t:'NOVA',name:'Novaform Bio',sector:'Medical devices',price:8.4,shares:120,beta:1.9,nd:-260,rev0:12,gm:.55,g:[1.1,.9,.75],om:[-3.5,-2.2,-1.4,-.9],fm:[-3.2,-2,-1.3,-.85],da:.05,ret:[0,0],eg:[.7,.6,.5],omT:-.2,sp:.15,na:6,tg:[6,12,20]}),
+ mk({t:'HYPR',name:'Hyperline Cloud',sector:'Software',price:62,shares:310,beta:1.5,nd:-1200,rev0:380,gm:.76,g:[.62,.5,.41],om:[-.22,-.14,-.08,-.03],fm:[-.05,.02,.08,.12],da:.06,ret:[0,0],eg:[.34,.29,.25],omT:.06,sp:.06,na:24,tg:[45,74,105]}),
+ mk({t:'LEVR',name:'Leverpoint Software',sector:'Software',price:148,shares:220,beta:1.15,nd:900,rev0:3200,gm:.8,g:[.17,.15,.14],om:[.09,.13,.17,.21],fm:[.14,.17,.2,.23],da:.05,ret:[0,.3],eg:[.13,.12,.11],omT:.29,sp:.04,na:31,tg:[120,165,200]}),
+ mk({t:'CAPR',name:'Caprock Consumer',sector:'Consumer staples',price:71,shares:1400,beta:.65,nd:18000,rev0:31000,gm:.5,g:[.04,.03,.025],om:[.19,.19,.2,.2],fm:[.13,.13,.135,.14],da:.04,ret:[.6,.3],eg:[.03,.03,.03],omT:.205,sp:.02,na:18,tg:[64,76,86]}),
+ mk({t:'DCLN',name:'Dimline Media',sector:'Media',price:4.6,shares:600,beta:1.1,nd:4200,rev0:9800,gm:.4,g:[-.04,-.06,-.07],om:[.12,.1,.08,.06],fm:[.09,.08,.07,.055],da:.07,ret:[.35,.1],eg:[-.06,-.05,-.05],omT:.04,sp:.03,na:9,tg:[3.5,5,6.5]})];
+</script>
+
+<script id="fmp">
+// Live data from Financial Modeling Prep, through this site's /api/company route (the API key stays on the server).
+function normalizeFmp(raw,t){
+  const num=(...v)=>{for(const x of v)if(typeof x==='number'&&isFinite(x))return x;return 0};
+  const arr=v=>Array.isArray(v)?v:v?[v]:[];
+  const p=arr(raw.profile)[0];if(!p)throw new Error('Ticker not found');
+  const M=1e6,cfBy={};arr(raw.cashflow).forEach(x=>cfBy[x.date]=x);
+  const hist=arr(raw.income).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(i=>{const f=cfBy[i.date]||{};return{year:+String(i.fiscalYear||i.calendarYear||i.date).slice(0,4),revenue:num(i.revenue)/M,grossProfit:num(i.grossProfit)/M,opIncome:num(i.operatingIncome)/M,netIncome:num(i.netIncome)/M,eps:num(i.epsDiluted,i.epsdiluted,i.eps),ebitda:num(i.ebitda)/M,fcf:num(f.freeCashFlow,num(f.operatingCashFlow)+num(f.capitalExpenditure))/M,dividends:Math.abs(num(f.commonDividendsPaid,f.dividendsPaid,f.netDividendsPaid))/M,buybacks:Math.abs(num(f.commonStockRepurchased))/M,shares:num(i.weightedAverageShsOutDil)/M}}).filter(x=>x.revenue>0);
+  if(hist.length<2)throw new Error('Not enough financial history');
+  const L=last(hist),b=arr(raw.balance)[0];
+  const nd=b?(num(b.totalDebt)-num(b.cashAndShortTermInvestments,b.cashAndCashEquivalents))/M:0;
+  const r3=(o,k,d)=>({low:num(o[k+'Low'])/d,avg:num(o[k+'Avg'])/d,high:num(o[k+'High'])/d});
+  const estimates=arr(raw.estimates).map(e=>({year:+String(e.date).slice(0,4),revenue:r3(e,'revenue',M),eps:r3(e,'eps',1),ebitda:num(e.ebitdaAvg)?r3(e,'ebitda',M):null,analysts:num(e.numAnalystsEps,e.numAnalystsRevenue)})).filter(e=>e.year>L.year&&e.revenue.avg>0).sort((a,b)=>a.year-b.year).slice(0,5);
+  const t0=arr(raw.targets)[0];
+  return {ticker:String(p.symbol||t).toUpperCase(),name:p.companyName||t,sector:p.sector||'',currency:p.currency||'USD',price:num(p.price),shares:L.shares||num(p.marketCap)/num(p.price)/M,beta:num(p.beta)||1,netDebt:nd,history:hist,estimates,targets:t0&&t0.targetConsensus?{low:num(t0.targetLow),avg:num(t0.targetConsensus),high:num(t0.targetHigh)}:null,notes:raw.errors||{}};
+}
+async function loadFmp(t){
+  let r;
+  try{r=await fetch('api/company?symbol='+encodeURIComponent(t))}catch(e){throw new Error('live data is not reachable here (the Claude preview blocks it; the deployed site loads it)')}
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok||!j)throw new Error(j&&j.error?j.error:'live data is not reachable here (HTTP '+r.status+')');
+  return normalizeFmp(j,t);
+}
+</script>
+
+<script id="ui">
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let C=null,sc=store.get('sv_sc')||'avg',A={},TM={},phase=null;
+let cur='USD';
+const money=v=>{if(v==null||!isFinite(v))return '–';try{return new Intl.NumberFormat('en-US',{style:'currency',currency:cur,maximumFractionDigits:v<10?2:v<1000?1:0}).format(v)}catch(e){return v.toFixed(2)}};
+const big=v=>{if(v==null||!isFinite(v))return '–';const a=Math.abs(v);return (v<0?'-':'')+(a>=1000?(a/1000).toFixed(a>=1e5?0:1)+'B':a.toFixed(a>=100?0:1)+'M')};
+const pct=(v,d=1)=>v==null||!isFinite(v)?'–':(v*100).toFixed(d)+'%';
+const x=v=>v==null||!isFinite(v)?'–':v.toFixed(1)+'×';
+const SCN={low:'Bear',avg:'Consensus',high:'Bull'};
+$('samples').innerHTML=SAMPLES.map(s=>`<option value="${s.ticker}">${esc(s.name)} (sample)</option>`).join('');
+$('phases').innerHTML=PH.map(p=>`<span data-k="${p.k}">${p.n}</span>`).join('');
+const msg=t=>{$('msg').textContent=t||''};
+
+function setCompany(c){
+  C=c;cur=/^[A-Z]{3}$/.test(c.currency)?c.currency:'USD';
+  const d=derive(c),cl=classify(c,d);phase=cl.k;
+  const P=PH.find(p=>p.k===phase);
+  A={r:+(RF+clip(c.beta||1,.6,2.5)*ERP).toFixed(4),g:.025,m:P.fcf||Math.max(d.fm,.03),n:10};
+  if(phase==='oplev')A.m=Math.max(P.fcf,d.fm+.03);
+  A.m=+A.m.toFixed(3);
+  TM={...P.tm};
+  $('i_r').value=(A.r*100).toFixed(1);$('i_g').value=(A.g*100).toFixed(1);$('i_m').value=(A.m*100).toFixed(1);$('i_n').value=A.n;
+  $('t_pe').value=TM.pe;$('t_ee').value=TM.ee;$('t_es').value=TM.es;$('t_pf').value=TM.pf;
+  $('json').value=JSON.stringify({...c,sample:undefined},(k,v)=>typeof v==='number'?+v.toFixed(4):v,1);
+  render();
+}
+function readInputs(){
+  const n=id=>parseFloat($(id).value);
+  A={r:n('i_r')/100,g:n('i_g')/100,m:n('i_m')/100,n:clip(Math.round(n('i_n'))||10,5,15)};
+  TM={pe:n('t_pe')||0,ee:n('t_ee')||0,es:n('t_es')||0,pf:n('t_pf')||0};
+  render();
+}
+function render(){
+  const c=C,d=derive(c),cl=classify(c,d),P=PH.find(p=>p.k===cl.k);
+  phase=cl.k;
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===sc));
+  $('name').textContent=`${c.name} (${c.ticker})`;
+  $('price').textContent=money(c.price);
+  $('meta').textContent=`${c.sector||''}${c.sector?' · ':''}market cap ${big(d.mc)} · EV ${big(d.ev)}${c.sample?' · fictional sample':''}`;
+  const n0=c.estimates[0]?.analysts;
+  $('scnote').textContent=c.estimates.length?`${SCN[sc]} uses the ${sc==='low'?'lowest':sc==='high'?'highest':'average'} analyst estimate${n0?` of ${n0} analysts`:''}.`:'No analyst estimates in this data, so models use history only.';
+  // lifecycle
+  $('phase').textContent=P.n;
+  document.querySelectorAll('#phases span').forEach(s=>s.classList.toggle('on',s.dataset.k===cl.k));
+  const sec=PH.find(p=>p.k===cl.second);
+  $('conf').textContent=`Confidence ${Math.round(cl.conf*100)}%. Next closest: ${sec.n}. Blended revenue growth ${pct(cl.g)}.`;
+  const all=['P/E','Fwd P/E','PEG','P/S','EV/Sales','EV/EBITDA','P/FCF','Rule of 40','DCF','Reverse DCF','DDM','Shareholder yield'];
+  $('recs').innerHTML=P.rec.map(r=>`<span class="chip">${r}</span>`).join('')+all.filter(r=>!P.rec.includes(r)).filter(r=>['P/E','PEG','DDM','EV/Sales','P/S'].includes(r)).slice(0,3).map(r=>`<span class="chip off" title="Less useful in this phase">${r}</span>`).join('');
+  $('sig').innerHTML=[
+    `Revenue ${big(d.L.revenue)}, growth last year ${pct(d.gH)}, ${c.history.length-1}-year CAGR ${pct(d.cagr)}`,
+    `Next-year consensus revenue growth ${pct(d.gF)}`,
+    `Operating margin ${pct(d.om)} (${d.omTrend>=0?'+':''}${(d.omTrend*100).toFixed(1)} pts over the period)`,
+    `FCF margin ${pct(d.fm)}, dividends + buybacks ${pct(d.payout,0)} of FCF`
+  ].map(s=>`<li>${esc(s)}</li>`).join('');
+  drawLc(cl.k);
+  // football field
+  const fv={low:fairValues(c,d,'low',A,TM),avg:fairValues(c,d,'avg',A,TM),high:fairValues(c,d,'high',A,TM)};
+  const rows=Object.keys(MODEL).map(k=>{const v=[fv.low[k],fv.avg[k],fv.high[k]].filter(z=>z!=null);return{k,lo:v.length?Math.min(...v):null,hi:v.length?Math.max(...v):null,mid:fv[sc][k],rec:P.rec.includes(MODEL[k])}}).filter(r=>r.mid!=null||r.lo!=null);
+  const mx=Math.max(c.price,...rows.map(r=>r.hi))*1.1,pos=v=>clip(v/mx*100,0,100);
+  $('ff').innerHTML=rows.map(r=>`<div class="ffrow${r.rec?'':' dim'}"><span>${r.k}</span><div class="track"><div class="px" style="left:${pos(c.price)}%"></div>${r.lo!=null?`<div class="rng" style="left:${pos(r.lo)}%;width:${Math.max(.6,pos(r.hi)-pos(r.lo))}%"></div>`:''}${r.mid!=null?`<div class="dot" style="left:${pos(r.mid)}%"></div>`:''}</div><span class="num">${money(r.mid)}</span></div>`).join('')||'<p class="note">No model produces a positive value with this data.</p>';
+  const recV=rows.filter(r=>r.rec&&r.mid!=null).map(r=>r.mid).sort((a,b)=>a-b);
+  const med=recV.length?recV[Math.floor((recV.length-1)/2)]:null;
+  $('ffnote').innerHTML=med?`Median of the ${recV.length} recommended methods (${SCN[sc].toLowerCase()}): <b>${money(med)}</b>, <span class="${med>=c.price?'up':'dn'}">${med>=c.price?'+':''}${pct(med/c.price-1)}</span> vs price. Dimmed rows are less suited to this phase.`:'Dimmed rows are less suited to this phase.';
+  // projection
+  const pj={low:projection(c,d,'low',TM,phase),avg:projection(c,d,'avg',TM,phase),high:projection(c,d,'high',TM,phase)};
+  $('pyear').textContent=pj.avg?`end of ${pj.avg.year}`:'no estimates';
+  $('proj').innerHTML=pj.avg?[['low','b'],['avg','c'],['high','u']].map(([k,cls])=>`<div class="${cls}"><span class="note">${SCN[k]}</span><div class="big">${money(pj[k]?.value)}</div><span class="note">${pj[k]?.cagr!=null?`${pct(pj[k].cagr)} a year`:'–'}</span></div>`).join(''):'';
+  $('projnote').textContent=pj.avg?`Analyst ${pj.avg.how==='P/E'?'EPS':'revenue'} for ${pj.avg.year} times your target ${pj.avg.how}, before dividends.`:'';
+  // DCF
+  const D=dcf(c,sc,A);
+  $('dcf').innerHTML=D?`${money(D.value)} <span class="${D.value>=c.price?'up':'dn'}" style="font-size:16px">${D.value>=c.price?'+':''}${pct(D.value/c.price-1)}</span>`:'Discount rate must exceed terminal growth';
+  $('dcfkv').innerHTML=D?[[`PV of ${A.n}-year FCF`,big(D.pv)],['PV of terminal value',big(D.pvtv)],['Terminal value share of EV',pct(D.tvShare,0)],['Enterprise value',big(D.ev)],['Less net debt',big(c.netDebt)],[`Year-${A.n} revenue`,big(last(D.rows).rev)],['Current FCF margin',pct(d.fm)]].map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join(''):'';
+  // reverse DCF
+  const g=reverseDcf(c,A),cons=paths(c,'avg'),cg=cons.length?(last(cons).rev/d.L.revenue)**(1/cons.length)-1:null;
+  $('rdcf').textContent=g!=null?`${pct(g)} a year`:'Out of range';
+  $('rdcfkv').innerHTML=[['Implied revenue CAGR, '+A.n+' years',pct(g)],['Consensus revenue CAGR, next '+cons.length+' years',pct(cg)],['Past revenue CAGR',pct(d.cagr)],['Reading',g==null?'–':cg==null?'–':g>cg+.02?'Price assumes more than analysts':g<cg-.02?'Price assumes less than analysts':'Price in line with analysts']].map(([a,b])=>`<span>${a}</span><b>${esc(b)}</b>`).join('');
+  // DDM
+  const Y=ddm(c,d,sc,A);
+  $('ddm').textContent=Y?money(Y.value):'No dividend';
+  $('ddmkv').innerHTML=[['Dividend per share',money(d.dps)],['Dividend yield',pct(d.dps/c.price,2)],['Stage 1 growth ('+SCN[sc].toLowerCase()+')',Y?pct(Y.g1):'–'],['Cost of equity',pct(A.r)]].map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('');
+  // multiples table
+  const ms={low:multiples(c,d,'low'),avg:multiples(c,d,'avg'),high:multiples(c,d,'high')};
+  const ML=[['P/E','x'],['Fwd P/E','x'],['PEG','r'],['P/S','x'],['EV/Sales','x'],['Fwd EV/Sales','x'],['EV/EBITDA','x'],['Fwd EV/EBITDA','x'],['P/FCF','x'],['Rule of 40','n'],['Shareholder yield','p'],['Dividend yield','p']];
+  const fm=(v,t)=>v==null||!isFinite(v)?'–':t==='x'?x(v):t==='r'?v.toFixed(2):t==='n'?v.toFixed(0):v.toFixed(1)+'%';
+  const fwd=k=>/Fwd|PEG/.test(k);
+  $('mult').innerHTML=`<tr><th>Metric</th><th>Bear</th><th>Consensus</th><th>Bull</th></tr>`+ML.map(([k,t])=>`<tr class="${P.rec.includes(k)||P.rec.includes(k.replace('Fwd ',''))?'rec':''}"><td>${k}</td>${fwd(k)?['low','avg','high'].map(s=>`<td>${fm(ms[s][k],t)}</td>`).join(''):`<td></td><td>${fm(ms.avg[k],t)}</td><td></td>`}</tr>`).join('');
+  // estimates and history tables
+  const E=c.estimates;
+  $('est').innerHTML=E.length?`<tr><th>Fiscal year</th>${E.map(e=>`<th>${esc(e.year)}</th>`).join('')}</tr>`+[['Revenue',e=>e.revenue,big],['EPS',e=>e.eps,money],['EBITDA',e=>e.ebitda,big]].map(([lab,f,fmt])=>['low','avg','high'].map(s=>`<tr${s===sc?' class="rec"':''}><td>${lab}, ${SCN[s].toLowerCase()}</td>${E.map(e=>`<td>${f(e)?fmt(f(e)[s]):'–'}</td>`).join('')}</tr>`).join('')).join('')+(c.targets?`<tr><td>Price target low / avg / high</td><td colspan="${E.length}">${money(c.targets.low)} / ${money(c.targets.avg)} / ${money(c.targets.high)}</td></tr>`:''):'<tr><td>No analyst estimates available.</td></tr>';
+  const H=c.history;
+  $('hist').innerHTML=`<tr><th>Reported</th>${H.map(h=>`<th>${esc(h.year)}</th>`).join('')}</tr>`+[['Revenue','revenue',big],['Operating income','opIncome',big],['EBITDA','ebitda',big],['Free cash flow','fcf',big],['EPS','eps',money],['Dividends + buybacks',h=>(h.dividends||0)+(h.buybacks||0),big]].map(([lab,k,fmt])=>`<tr><td>${lab}</td>${H.map(h=>`<td>${fmt(typeof k==='function'?k(h):h[k])}</td>`).join('')}</tr>`).join('');
+}
+const lcRo=new ResizeObserver(()=>phase&&drawLc(phase));lcRo.observe($('lc'));
+function drawLc(k){
+  const s=$('lc').querySelector('svg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const i=PH.findIndex(p=>p.k===k),pad=8,y=t=>H-pad-(H-2*pad)*(t<.75?1/(1+Math.exp(-9*(t-.4))):(1/(1+Math.exp(-9*.35)))-(t-.75)*1.4);
+  let d='';for(let j=0;j<=60;j++){const t=j/60;d+=(j?'L':'M')+(t*W).toFixed(1)+','+y(t).toFixed(1)}
+  const cx=(i+.5)/5,bands=PH.map((p,j)=>`<rect x="${j*W/5}" y="0" width="${W/5-2}" height="${H}" fill="${j===i?'var(--zone)':'transparent'}"/>`).join('');
+  s.innerHTML=`${bands}<path d="${d}" fill="none" stroke="var(--co2)" stroke-width="3"/><line x1="${cx*W}" x2="${cx*W}" y1="${y(cx)}" y2="${H}" stroke="var(--co2)" stroke-dasharray="3 3"/><circle cx="${cx*W}" cy="${y(cx)}" r="8" fill="var(--co2)" stroke="var(--card)" stroke-width="3"/>`;
+}
+async function analyse(t){
+  t=(t||'').trim().toUpperCase();if(!t)return;
+  const s=SAMPLES.find(x=>x.ticker===t);
+  if(s){msg('');setCompany(s);store.set('sv_last',t);return}
+  msg(`Loading ${t}…`);
+  try{const c=await loadFmp(t);const miss=Object.keys(c.notes).filter(k=>['estimates','targets','balance'].includes(k));msg(miss.length?`Loaded ${t}, but some data was unavailable: ${miss.map(k=>c.notes[k]).join('; ')}.`:(c.estimates.length?'':`Loaded ${t}, but no analyst estimates were returned.`));setCompany(c);store.set('sv_last',t)}
+  catch(e){msg(`Could not load ${t}: ${e.message}. Try a sample (NOVA, HYPR, LEVR, CAPR, DCLN) or paste data below.`)}
+}
+$('search').addEventListener('submit',e=>{e.preventDefault();analyse($('tick').value)});
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{sc=b.dataset.s;store.set('sv_sc',sc);render()}));
+['i_r','i_g','i_m','i_n','t_pe','t_ee','t_es','t_pf'].forEach(id=>$(id).addEventListener('input',readInputs));
+$('apply').addEventListener('click',()=>{try{const c=JSON.parse($('json').value);if(!c.history||c.history.length<2||!c.price||!c.shares)throw new Error('needs price, shares and at least two years of history');c.estimates=c.estimates||[];c.netDebt=c.netDebt||0;msg('Custom data applied.');setCompany(c)}catch(e){msg('Could not apply data: '+e.message)}});
+const start=store.get('sv_last');if(start&&!SAMPLES.some(s=>s.ticker===start)){setCompany(SAMPLES[2]);analyse(start)}else analyse(start||'LEVR');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "name": "stock-valuation-and-projection-tool",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Stock valuation and price projection website: DCF, reverse DCF, DDM, multiples, analyst bear/consensus/bull scenarios and lifecycle classification.",
+  "engines": { "node": ">=18" }
+}
