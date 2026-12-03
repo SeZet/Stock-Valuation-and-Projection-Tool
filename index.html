@@ -87,7 +87,7 @@ textarea{width:100%;min-height:220px;font:13px/1.4 ui-monospace,monospace;paddin
 <header class="strip">
   <h1>Stock valuation</h1>
   <form id="search" autocomplete="off">
-    <input id="tick" aria-label="Ticker" placeholder="Ticker, e.g. AAPL" list="samples">
+    <input id="tick" aria-label="Ticker" placeholder="AAPL or SAP.XETRA" list="samples">
     <datalist id="samples"></datalist>
     <button type="submit">Analyse</button>
   </form>
@@ -177,7 +177,7 @@ textarea{width:100%;min-height:220px;font:13px/1.4 ui-monospace,monospace;paddin
     </div>
   </div>
 </section>
-<footer class="band"><div class="wrap note">Sample tickers are fictional companies built to show each lifecycle phase. Models are simplified for screening and are not investment advice. Live data: Financial Modeling Prep (profile, statements, analyst estimates, price targets).</div></footer>
+<footer class="band"><div class="wrap note">Sample tickers are fictional companies built to show each lifecycle phase. Models are simplified for screening and are not investment advice. Live data: EODHD (fundamentals, analyst estimates, price target, latest price). Tickers without an exchange suffix are looked up on US exchanges.</div></footer>
 </main>
 
 <script id="calc">
@@ -342,28 +342,16 @@ const SAMPLES=[
  mk({t:'DCLN',name:'Dimline Media',sector:'Media',price:4.6,shares:600,beta:1.1,nd:4200,rev0:9800,gm:.4,g:[-.04,-.06,-.07],om:[.12,.1,.08,.06],fm:[.09,.08,.07,.055],da:.07,ret:[.35,.1],eg:[-.06,-.05,-.05],omT:.04,sp:.03,na:9,tg:[3.5,5,6.5]})];
 </script>
 
-<script id="fmp">
-// Live data from Financial Modeling Prep, through this site's /api/company route (the API key stays on the server).
-function normalizeFmp(raw,t){
-  const num=(...v)=>{for(const x of v)if(typeof x==='number'&&isFinite(x))return x;return 0};
-  const arr=v=>Array.isArray(v)?v:v?[v]:[];
-  const p=arr(raw.profile)[0];if(!p)throw new Error('Ticker not found');
-  const M=1e6,cfBy={};arr(raw.cashflow).forEach(x=>cfBy[x.date]=x);
-  const hist=arr(raw.income).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(i=>{const f=cfBy[i.date]||{};return{year:+String(i.fiscalYear||i.calendarYear||i.date).slice(0,4),revenue:num(i.revenue)/M,grossProfit:num(i.grossProfit)/M,opIncome:num(i.operatingIncome)/M,netIncome:num(i.netIncome)/M,eps:num(i.epsDiluted,i.epsdiluted,i.eps),ebitda:num(i.ebitda)/M,fcf:num(f.freeCashFlow,num(f.operatingCashFlow)+num(f.capitalExpenditure))/M,dividends:Math.abs(num(f.commonDividendsPaid,f.dividendsPaid,f.netDividendsPaid))/M,buybacks:Math.abs(num(f.commonStockRepurchased))/M,shares:num(i.weightedAverageShsOutDil)/M}}).filter(x=>x.revenue>0);
-  if(hist.length<2)throw new Error('Not enough financial history');
-  const L=last(hist),b=arr(raw.balance)[0];
-  const nd=b?(num(b.totalDebt)-num(b.cashAndShortTermInvestments,b.cashAndCashEquivalents))/M:0;
-  const r3=(o,k,d)=>({low:num(o[k+'Low'])/d,avg:num(o[k+'Avg'])/d,high:num(o[k+'High'])/d});
-  const estimates=arr(raw.estimates).map(e=>({year:+String(e.date).slice(0,4),revenue:r3(e,'revenue',M),eps:r3(e,'eps',1),ebitda:num(e.ebitdaAvg)?r3(e,'ebitda',M):null,analysts:num(e.numAnalystsEps,e.numAnalystsRevenue)})).filter(e=>e.year>L.year&&e.revenue.avg>0).sort((a,b)=>a.year-b.year).slice(0,5);
-  const t0=arr(raw.targets)[0];
-  return {ticker:String(p.symbol||t).toUpperCase(),name:p.companyName||t,sector:p.sector||'',currency:p.currency||'USD',price:num(p.price),shares:L.shares||num(p.marketCap)/num(p.price)/M,beta:num(p.beta)||1,netDebt:nd,history:hist,estimates,targets:t0&&t0.targetConsensus?{low:num(t0.targetLow),avg:num(t0.targetConsensus),high:num(t0.targetHigh)}:null,notes:raw.errors||{}};
-}
-async function loadFmp(t){
+<script id="live">
+// Live data from EODHD, through this site's /api/company route (the API key stays on the server).
+async function loadLive(t){
   let r;
   try{r=await fetch('api/company?symbol='+encodeURIComponent(t))}catch(e){throw new Error('live data is not reachable here (the Claude preview blocks it; the deployed site loads it)')}
-  let j=null;try{j=await r.json()}catch(e){}
-  if(!r.ok||!j)throw new Error(j&&j.error?j.error:'live data is not reachable here (HTTP '+r.status+')');
-  return normalizeFmp(j,t);
+  let c=null;try{c=await r.json()}catch(e){}
+  if(!r.ok||!c)throw new Error(c&&c.error?c.error:'live data is not reachable here (HTTP '+r.status+')');
+  if(!Array.isArray(c.history)||c.history.length<2||!(c.price>0)||!(c.shares>0))throw new Error('incomplete data returned');
+  c.estimates=c.estimates||[];c.notes=c.notes||{};
+  return c;
 }
 </script>
 
@@ -458,7 +446,7 @@ function render(){
   $('mult').innerHTML=`<tr><th>Metric</th><th>Bear</th><th>Consensus</th><th>Bull</th></tr>`+ML.map(([k,t])=>`<tr class="${P.rec.includes(k)||P.rec.includes(k.replace('Fwd ',''))?'rec':''}"><td>${k}</td>${fwd(k)?['low','avg','high'].map(s=>`<td>${fm(ms[s][k],t)}</td>`).join(''):`<td></td><td>${fm(ms.avg[k],t)}</td><td></td>`}</tr>`).join('');
   // estimates and history tables
   const E=c.estimates;
-  $('est').innerHTML=E.length?`<tr><th>Fiscal year</th>${E.map(e=>`<th>${esc(e.year)}</th>`).join('')}</tr>`+[['Revenue',e=>e.revenue,big],['EPS',e=>e.eps,money],['EBITDA',e=>e.ebitda,big]].map(([lab,f,fmt])=>['low','avg','high'].map(s=>`<tr${s===sc?' class="rec"':''}><td>${lab}, ${SCN[s].toLowerCase()}</td>${E.map(e=>`<td>${f(e)?fmt(f(e)[s]):'–'}</td>`).join('')}</tr>`).join('')).join('')+(c.targets?`<tr><td>Price target low / avg / high</td><td colspan="${E.length}">${money(c.targets.low)} / ${money(c.targets.avg)} / ${money(c.targets.high)}</td></tr>`:''):'<tr><td>No analyst estimates available.</td></tr>';
+  $('est').innerHTML=E.length?`<tr><th>Fiscal year</th>${E.map(e=>`<th>${esc(e.year)}</th>`).join('')}</tr>`+[['Revenue',e=>e.revenue,big],['EPS',e=>e.eps,money],['EBITDA',e=>e.ebitda,big]].map(([lab,f,fmt])=>['low','avg','high'].map(s=>`<tr${s===sc?' class="rec"':''}><td>${lab}, ${SCN[s].toLowerCase()}</td>${E.map(e=>`<td>${f(e)?fmt(f(e)[s]):'–'}</td>`).join('')}</tr>`).join('')).join('')+(c.targets?`<tr><td>Price target${c.targets.low!=null?' low / avg / high':', average'}</td><td colspan="${E.length}">${c.targets.low!=null?`${money(c.targets.low)} / ${money(c.targets.avg)} / ${money(c.targets.high)}`:money(c.targets.avg)}</td></tr>`:'')+(c.rating?`<tr><td>Analyst ratings (buy / hold / sell)</td><td colspan="${E.length}">${esc((c.rating.strongBuy||0)+(c.rating.buy||0))} / ${esc(c.rating.hold||0)} / ${esc((c.rating.sell||0)+(c.rating.strongSell||0))}</td></tr>`:''):'<tr><td>No analyst estimates available.</td></tr>';
   const H=c.history;
   $('hist').innerHTML=`<tr><th>Reported</th>${H.map(h=>`<th>${esc(h.year)}</th>`).join('')}</tr>`+[['Revenue','revenue',big],['Operating income','opIncome',big],['EBITDA','ebitda',big],['Free cash flow','fcf',big],['EPS','eps',money],['Dividends + buybacks',h=>(h.dividends||0)+(h.buybacks||0),big]].map(([lab,k,fmt])=>`<tr><td>${lab}</td>${H.map(h=>`<td>${fmt(typeof k==='function'?k(h):h[k])}</td>`).join('')}</tr>`).join('');
 }
@@ -475,7 +463,7 @@ async function analyse(t){
   const s=SAMPLES.find(x=>x.ticker===t);
   if(s){msg('');setCompany(s);store.set('sv_last',t);return}
   msg(`Loading ${t}…`);
-  try{const c=await loadFmp(t);const miss=Object.keys(c.notes).filter(k=>['estimates','targets','balance'].includes(k));msg(miss.length?`Loaded ${t}, but some data was unavailable: ${miss.map(k=>c.notes[k]).join('; ')}.`:(c.estimates.length?'':`Loaded ${t}, but no analyst estimates were returned.`));setCompany(c);store.set('sv_last',t)}
+  try{const c=await loadLive(t);const n=Object.values(c.notes);msg(n.length?`Loaded ${c.ticker}, but: ${n.join('; ')}.`:'');setCompany(c);store.set('sv_last',t)}
   catch(e){msg(`Could not load ${t}: ${e.message}. Try a sample (NOVA, HYPR, LEVR, CAPR, DCLN) or paste data below.`)}
 }
 $('search').addEventListener('submit',e=>{e.preventDefault();analyse($('tick').value)});
