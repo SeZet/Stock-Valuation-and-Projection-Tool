@@ -35,7 +35,8 @@ async function getJson(path, key, label) {
 function annualTrend(trend) {
   if (!trend) return [];
   const src = trend.Annual ? list(trend.Annual) : list(trend);
-  return src.filter((t) => t && /y$/i.test(String(t.period || '')) && !/^-/.test(String(t.period)));
+  // '+5y' carries a long-term growth rate, not a fiscal-year estimate, so only 0y..+4y are kept
+  return src.filter((t) => t && /^(0|\+[1-4])y$/i.test(String(t.period || '').trim()));
 }
 
 function normalize(f, quote, symbol) {
