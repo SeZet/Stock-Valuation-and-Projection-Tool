@@ -66,7 +66,7 @@ th{font-weight:600;color:var(--mut);font-size:13px}
 tr.rec td:first-child{font-weight:600;color:var(--co2)}
 .kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:14px;margin-top:10px}
 .kv b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin-top:10px}
+.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px 16px;margin-top:12px}
 .inputs label{font-size:13px;color:var(--mut);display:grid;gap:2px}
 .inputs input{width:100%}
 .res{font-family:"Space Grotesk";font-size:28px;font-weight:600;margin-top:10px;white-space:nowrap}
@@ -79,15 +79,31 @@ textarea{width:100%;min-height:220px;font:13px/1.4 ui-monospace,monospace;paddin
 .dlg{display:none;margin-top:12px}.dlg.open{display:block}
 .scroll{overflow-x:auto}
 @media(max-width:860px){.verdict{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){table{font-size:13px}.ffrow{grid-template-columns:6.5em minmax(0,1fr) 4.8em}.inputs{grid-template-columns:minmax(0,1fr)}.seg button{min-width:0;flex:1}.seg{display:flex}}
+@media(max-width:600px){table{font-size:13px}.ffrow{grid-template-columns:6.5em minmax(0,1fr) 4.8em}.inputs{grid-template-columns:minmax(0,1fr)}.seg button{min-width:0;flex:1;padding:8px 4px}.seg{display:flex}}
 @media(prefers-reduced-motion:no-preference){.rng,.dot{transition:left .35s,width .35s}}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;align-items:start}
+.lnk{min-height:32px;padding:2px 8px;border:1px dashed var(--co2);background:transparent;font-size:13px;font-weight:600;margin:2px 0}
+.fld{display:grid;gap:3px;align-content:start}
+.fld label{font-size:13px;color:var(--mut)}
+.frow{display:flex;gap:6px}.frow input{flex:1;width:100%}
+.rst{min-height:44px;padding:4px 10px;font-size:13px}
+.def{margin:0;font-size:13px;color:var(--mut);line-height:1.4}.def b{color:var(--ink);font-weight:600}
+input.edited,.cell.edited{background:light-dark(#fff4c2,#3a3110);border-color:light-dark(#d9a400,#c9a227)}
+mark.edmark{background:light-dark(#fff4c2,#3a3110);color:inherit;padding:0 3px;border-radius:3px}
+.cell{width:6.6em;min-height:38px;padding:4px 6px;text-align:right;font-size:14px;font-variant-numeric:tabular-nums}
+.cell.model{font-style:italic;color:var(--mut)}
+.grid5 td{padding:3px 6px}
+.grid5 tr.sec td{background:var(--zone);font-weight:600;font-size:13px;padding:6px 8px}
+.grid5 tr.srcrow td{font-size:12px;color:var(--mut)}
+.why{margin-top:12px;font-size:14px}.why ul{margin:4px 0 0;padding-left:18px}.why li{margin-bottom:6px}
 </style>
 </head>
 <body>
 <header class="strip">
   <h1>Stock valuation</h1>
   <form id="search" autocomplete="off">
-    <input id="tick" aria-label="Ticker" placeholder="Ticker, e.g. AAPL" list="samples">
+    <input id="tick" aria-label="Ticker" placeholder="AAPL or SAP.XETRA" list="samples">
     <datalist id="samples"></datalist>
     <button type="submit">Analyse</button>
   </form>
@@ -101,12 +117,13 @@ textarea{width:100%;min-height:220px;font:13px/1.4 ui-monospace,monospace;paddin
       <span class="big" id="price"></span>
       <span class="note" id="meta"></span>
     </div>
-    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px">
-      <span class="note">Analyst scenario</span>
-      <div class="seg" role="group" aria-label="Analyst scenario">
+    <div class="bar">
+      <span class="note">Scenario</span>
+      <div class="seg" role="group" aria-label="Scenario">
         <button data-s="low">Bear</button><button data-s="avg">Consensus</button><button data-s="high">Bull</button>
       </div>
       <span class="note" id="scnote"></span>
+      <button type="button" class="lnk" id="resetall" hidden>Reset all my edits</button>
     </div>
     <div class="verdict">
       <div class="panel">
@@ -118,7 +135,7 @@ textarea{width:100%;min-height:220px;font:13px/1.4 ui-monospace,monospace;paddin
         <ul class="sig" id="sig"></ul>
       </div>
       <div class="panel">
-        <h3>Fair value by method <span class="note">(bar: bear to bull, mark: consensus, dashed: price)</span></h3>
+        <h3>Fair value by method <span class="note">(bar: bear to bull, mark: selected scenario, dashed: price)</span></h3>
         <div class="ff" id="ff"></div>
         <p class="note" id="ffnote"></p>
         <h3 style="margin-top:18px">Projected price, <span id="pyear"></span></h3>
@@ -129,45 +146,48 @@ textarea{width:100%;min-height:220px;font:13px/1.4 ui-monospace,monospace;paddin
   </div>
 </section>
 <section class="band zone">
-  <div class="wrap grid">
+  <div class="wrap">
+    <div class="panel">
+      <h3>Five-year estimates by scenario</h3>
+      <p class="note">Every revenue and EPS cell can be edited. Plain cells are analyst estimates, <i>italic</i> cells are extrapolated by the tool, and <mark class="edmark">highlighted</mark> cells are your edits. Clear a cell to restore its default. All models below use this grid.</p>
+      <div class="scroll"><table id="grid" class="grid5"></table></div>
+      <div class="inputs" id="g_fc"></div>
+      <details class="why"><summary>Which data is used and why</summary><ul id="w_fc"></ul></details>
+      <div class="scroll" style="margin-top:14px"><table id="hist"></table></div>
+    </div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap cards">
     <div class="panel">
       <h3>Discounted cash flow</h3>
-      <div class="inputs">
-        <label>Discount rate %<input id="i_r" type="number" step="0.1"></label>
-        <label>Terminal growth %<input id="i_g" type="number" step="0.1"></label>
-        <label>Target FCF margin %<input id="i_m" type="number" step="0.5"></label>
-        <label>Forecast years<input id="i_n" type="number" min="5" max="15" step="1"></label>
-      </div>
       <div class="res" id="dcf"></div>
+      <div class="inputs" id="g_dr"></div>
+      <div class="inputs" id="g_dcf"></div>
       <div class="kv" id="dcfkv"></div>
+      <details class="why"><summary>Which data is used and why</summary><ul id="w_dcf"></ul></details>
     </div>
     <div class="panel">
       <h3>Reverse DCF</h3>
-      <p class="note">The revenue growth the market is pricing in at today's price, with the same discount rate, margin path and terminal growth.</p>
       <div class="res" id="rdcf"></div>
       <div class="kv" id="rdcfkv"></div>
+      <details class="why"><summary>Which data is used and why</summary><ul id="w_rdcf"></ul></details>
     </div>
     <div class="panel">
       <h3>Dividend discount model</h3>
-      <p class="note">Two stages: dividends grow with analyst EPS growth for 5 years, then at terminal growth.</p>
       <div class="res" id="ddm"></div>
+      <div class="inputs" id="g_ddm"></div>
       <div class="kv" id="ddmkv"></div>
+      <details class="why"><summary>Which data is used and why</summary><ul id="w_ddm"></ul></details>
     </div>
     <div class="panel">
       <h3>Multiples</h3>
       <div class="scroll"><table id="mult"></table></div>
-      <p class="note">Highlighted rows are recommended for this lifecycle phase. Target multiples drive the fair values above.</p>
-      <div class="inputs">
-        <label>Target P/E<input id="t_pe" type="number" step="0.5"></label>
-        <label>Target EV/EBITDA<input id="t_ee" type="number" step="0.5"></label>
-        <label>Target EV/Sales<input id="t_es" type="number" step="0.25"></label>
-        <label>Target P/FCF<input id="t_pf" type="number" step="0.5"></label>
-      </div>
+      <p class="note">Highlighted rows suit this lifecycle phase. The target multiples below turn forward estimates into fair values and projected prices.</p>
+      <div class="inputs" id="g_mult"></div>
+      <details class="why"><summary>Which data is used and why</summary><ul id="w_mult"></ul></details>
     </div>
     <div class="panel" style="grid-column:1/-1">
-      <h3>Analyst estimates</h3>
-      <div class="scroll"><table id="est"></table></div>
-      <div class="scroll" style="margin-top:14px"><table id="hist"></table></div>
       <details>
         <summary>Edit or paste company data (JSON)</summary>
         <p class="note">Money in millions, per-share values in the trading currency. Paste data from any source in this shape and press Apply.</p>
@@ -177,18 +197,19 @@ textarea{width:100%;min-height:220px;font:13px/1.4 ui-monospace,monospace;paddin
     </div>
   </div>
 </section>
-<footer class="band"><div class="wrap note">Sample tickers are fictional companies built to show each lifecycle phase. Models are simplified for screening and are not investment advice. Live data: Financial Modeling Prep (profile, statements, analyst estimates, price targets).</div></footer>
+<footer class="band"><div class="wrap note">Sample tickers are fictional companies built to show each lifecycle phase. Models are simplified for screening and are not investment advice. Live data: EODHD (fundamentals, analyst estimates, price target, latest price). Tickers without an exchange suffix are looked up on US exchanges. Your edits are saved in this browser per ticker.</div></footer>
 </main>
 
 <script id="calc">
-const TAX=0.21,RF=0.0425,ERP=0.045;
+const TAX=0.21,RF=0.0425,ERP=0.045,LONG_RUN_G=0.03,YEARS=5;
 const PH=[
- {k:'startup',n:'Start-up',rec:['EV/Sales','P/S','Reverse DCF','Analyst targets'],tm:{pe:0,ee:0,es:6,pf:0},fcf:.15},
- {k:'hyper',n:'Hyper growth',rec:['EV/Sales','P/S','Rule of 40','Reverse DCF','DCF','Analyst targets'],tm:{pe:0,ee:0,es:8,pf:0},fcf:.22},
- {k:'oplev',n:'Operating leverage',rec:['Fwd P/E','PEG','EV/EBITDA','P/FCF','DCF','Reverse DCF','Analyst targets'],tm:{pe:28,ee:20,es:6,pf:28},fcf:.24},
- {k:'capret',n:'Capital return',rec:['P/E','Fwd P/E','P/FCF','DDM','DCF','Shareholder yield','Analyst targets'],tm:{pe:18,ee:12,es:2.5,pf:18},fcf:0},
- {k:'decline',n:'Decline',rec:['EV/EBITDA','P/FCF','DDM','DCF','Analyst targets'],tm:{pe:9,ee:6,es:.8,pf:8},fcf:0}];
+ {k:'startup',n:'Start-up',rec:['EV/Sales','P/S','Reverse DCF','Analyst targets'],tm:{pe:0,ee:0,es:6,pf:0},fcf:.15,nm:.10,why:'Revenue is small and losses are large, so earnings-based multiples are meaningless. Value rests on sales and on what growth the price already assumes.'},
+ {k:'hyper',n:'Hyper growth',rec:['EV/Sales','P/S','Rule of 40','Reverse DCF','DCF','Analyst targets'],tm:{pe:0,ee:0,es:8,pf:0},fcf:.22,nm:.15,why:'Revenue grows fast while margins are thin or negative, so sales multiples, the Rule of 40 and a long DCF capture value better than P/E.'},
+ {k:'oplev',n:'Operating leverage',rec:['Fwd P/E','PEG','EV/EBITDA','P/FCF','DCF','Reverse DCF','Analyst targets'],tm:{pe:28,ee:20,es:6,pf:28},fcf:.24,nm:.20,why:'Profits grow faster than revenue as margins widen, so forward earnings, PEG and cash-flow multiples become reliable.'},
+ {k:'capret',n:'Capital return',rec:['P/E','Fwd P/E','P/FCF','DDM','DCF','Shareholder yield','Analyst targets'],tm:{pe:18,ee:12,es:2.5,pf:18},fcf:0,nm:0,why:'Growth is slow and cash is returned to shareholders, so earnings, free cash flow and dividends carry the value.'},
+ {k:'decline',n:'Decline',rec:['EV/EBITDA','P/FCF','DDM','DCF','Analyst targets'],tm:{pe:9,ee:6,es:.8,pf:8},fcf:0,nm:0,why:'Revenue is shrinking, so value depends on the cash still to be harvested and on debt. EV/EBITDA and FCF yield matter more than P/E.'}];
 const MODEL={DCF:'DCF',DDM:'DDM','P/E':'Fwd P/E','EV/EBITDA':'EV/EBITDA','EV/Sales':'EV/Sales','P/FCF':'P/FCF','Analyst targets':'Analyst targets'};
+const SCS=['low','avg','high'];
 const last=a=>a[a.length-1];
 const clip=(x,a,b)=>Math.max(a,Math.min(b,x));
 function derive(c){
@@ -226,9 +247,51 @@ function classify(c,d){
   const tot=Object.values(s).reduce((a,b)=>a+b,0)||1;
   return {k:order[0],second:order[1],score:s,conf:s[order[0]]/tot,g};
 }
-// revenue and EPS paths for a scenario
+// Analyst years: consecutive estimate years right after the last reported year
+function analystYears(c){
+  const L=last(c.history),by={};c.estimates.forEach(e=>by[e.year]=e);
+  const out=[];for(let y=L.year+1;by[y]&&out.length<YEARS;y++)out.push(by[y]);
+  return out;
+}
+// Facts about the last analyst year per scenario, used for defaults and for extrapolation
+function anchor(c,sc,O){
+  O=O||{};const L=last(c.history),A=analystYears(c);
+  let prev=L.revenue,rev=L.revenue,eps=L.eps,g=null;
+  A.forEach(e=>{const r=O[`rev|${e.year}|${sc}`]??e.revenue[sc];g=r/prev-1;prev=r;rev=r;const ep=O[`eps|${e.year}|${sc}`]??(e.eps?e.eps[sc]:null);eps=ep??rev*(L.netIncome/L.revenue)/c.shares});
+  if(g==null){const P=c.history[c.history.length-2];g=P&&P.revenue>0?L.revenue/P.revenue-1:0}
+  return {n:A.length,g,rev,eps,m:rev>0?eps*c.shares/rev:0};
+}
+function forecastDefaults(c,phase){
+  const a=anchor(c,'avg'),P=PH.find(p=>p.k===phase);
+  return {gEnd:clip((a.g+LONG_RUN_G)/2,-0.1,0.15),mEnd:a.m>0.02?a.m:(P.nm||0.08),aG:a.g,aM:a.m,n:a.n};
+}
+// Five-year forecast for all scenarios: analyst years first, then a fade towards the year-5 growth and margin.
+// O holds the cells the user edited, e.g. O['rev|2028|low']=12000.
+function extend(c,F,O){
+  O=O||{};
+  const L=last(c.history),A=analystYears(c),n=A.length,sh=c.shares;
+  const base={avg:anchor(c,'avg',O)};
+  const rows=[];
+  for(let k=1;k<=YEARS;k++)rows.push({year:L.year+k,revenue:{},eps:{},ebitda:null,src:{},analysts:A[k-1]?A[k-1].analysts:null});
+  SCS.forEach(sc=>{
+    const an=sc==='avg'?base.avg:anchor(c,sc,O);
+    const gEnd=F.gEnd+(an.g-base.avg.g)*0.5,mEnd=F.mEnd+(an.m-base.avg.m)*0.5;
+    let rev=L.revenue;
+    rows.forEach((r,i)=>{
+      const k=i+1,e=A[i];let rv,ep,src;
+      const kr=`rev|${r.year}|${sc}`,ke=`eps|${r.year}|${sc}`;
+      if(e){rv=e.revenue[sc];ep=e.eps?e.eps[sc]:null;src='analyst';if(O[kr]!=null)rv=O[kr]}
+      else{const t=(k-n)/(YEARS-n),g=an.g+(gEnd-an.g)*t,m=an.m+(mEnd-an.m)*t;rv=O[kr]??rev*(1+g);ep=rv*m/sh;src='model'}
+      if(e&&ep==null)ep=rv*(an.m||0)/sh;
+      if(O[ke]!=null)ep=O[ke];
+      r.revenue[sc]=rv;r.eps[sc]=ep;
+      r.src[sc]={rev:O[kr]!=null?'edited':src,eps:O[ke]!=null?'edited':(e&&e.eps?'analyst':src)};
+      rev=rv;
+    });
+  });
+  return {...c,estimates:rows};
+}
 function paths(c,sc){
-  const L=last(c.history);
   return c.estimates.map(e=>({year:e.year,rev:e.revenue?e.revenue[sc]:null,eps:e.eps?e.eps[sc]:null,ebitda:e.ebitda?e.ebitda[sc]:null})).filter(p=>p.rev!=null);
 }
 function epsCagr(c,sc){
@@ -239,25 +302,26 @@ function epsCagr(c,sc){
   if(p.length>1&&p[0].eps>0&&e1>0)return (e1/p[0].eps)**(1/(n-1))-1;
   return null;
 }
-// DCF on free cash flow; growthOverride replaces the revenue path with one constant rate (reverse DCF)
+// DCF on free cash flow. a: r discount rate, g terminal growth, m0 starting FCF margin, m final-year FCF margin, n years.
+// growthOverride replaces the revenue path with one constant rate (reverse DCF).
 function dcf(c,sc,a,growthOverride){
   const L=last(c.history),n=a.n,r=a.r,gT=a.g;
+  if(r<=gT)return null;
   const p=paths(c,sc);
-  const m0=clip(L.fcf/L.revenue,-1,0.6);
+  const m0=a.m0;
   let rev=L.revenue,pv=0,fcf=0,rows=[];
   const lastG=p.length?(last(p).rev/(p.length>1?p[p.length-2].rev:L.revenue)-1):0.05;
   for(let t=1;t<=n;t++){
     let g;
     if(growthOverride!=null)g=growthOverride;
     else if(t<=p.length){g=p[t-1].rev/rev-1}
-    else{const k=(t-p.length)/(n-p.length);g=lastG+(gT-lastG)*k}
+    else{const k=(t-p.length)/Math.max(1,n-p.length);g=lastG+(gT-lastG)*k}
     rev=rev*(1+g);
     const m=m0+(a.m-m0)*(t/n);
     fcf=rev*m;
     pv+=fcf/(1+r)**t;
     rows.push({t,rev,m,fcf});
   }
-  if(r<=gT)return null;
   const tv=fcf*(1+gT)/(r-gT),pvtv=tv/(1+r)**n;
   const ev=pv+pvtv,eq=ev-c.netDebt;
   return {value:eq/c.shares,ev,pv,pvtv,tvShare:pvtv/ev,rows};
@@ -269,14 +333,16 @@ function reverseDcf(c,a){
   for(let i=0;i<80;i++){const mid=(lo+hi)/2;if(f(mid)>0)hi=mid;else lo=mid}
   return (lo+hi)/2;
 }
-function ddm(c,d,sc,a){
-  if(!(d.dps>0))return null;
-  const g1=clip(epsCagr(c,sc)??a.g,-0.1,0.25),r=a.r,gT=a.g;
+// a.dps current dividend, a.g1 stage-1 growth (null: EPS CAGR of the scenario), a.n1 stage-1 years
+function ddm(c,sc,a){
+  if(!(a.dps>0))return null;
+  const r=a.r,gT=a.g;
   if(r<=gT)return null;
-  let dv=d.dps,pv=0;
-  for(let t=1;t<=5;t++){dv*=1+g1;pv+=dv/(1+r)**t}
+  const g1=a.g1!=null&&sc==='avg'?a.g1:a.g1!=null?a.g1+((epsCagr(c,sc)??0)-(epsCagr(c,'avg')??0)):clip(epsCagr(c,sc)??gT,-0.1,0.25);
+  let dv=a.dps,pv=0;
+  for(let t=1;t<=a.n1;t++){dv*=1+g1;pv+=dv/(1+r)**t}
   const tv=dv*(1+gT)/(r-gT);
-  return {value:pv+tv/(1+r)**5,g1};
+  return {value:pv+tv/(1+r)**a.n1,g1};
 }
 function multiples(c,d,sc){
   const L=d.L,p=paths(c,sc),p1=p[0]||{};
@@ -293,10 +359,16 @@ function multiples(c,d,sc){
     _f:{fRev,fEps,fEbitda,fFcf}
   };
 }
+// Multiples implied by the analyst average price target, for the "use analyst-implied" buttons
+function impliedByTarget(c,d){
+  const t=c.targets&&c.targets.avg;if(!(t>0))return {};
+  const f=multiples(c,d,'avg')._f,eqv=t*c.shares,ev=eqv+c.netDebt;
+  return {pe:f.fEps>0?t/f.fEps:null,ee:f.fEbitda>0?ev/f.fEbitda:null,es:f.fRev>0?ev/f.fRev:null,pf:f.fFcf>0?eqv/f.fFcf:null};
+}
 function fairValues(c,d,sc,a,tm){
   const m=multiples(c,d,sc),f=m._f,out={};
   const x=dcf(c,sc,a);out.DCF=x?x.value:null;
-  const y=ddm(c,d,sc,a);out.DDM=y?y.value:null;
+  const y=ddm(c,sc,a);out.DDM=y?y.value:null;
   out['P/E']=tm.pe>0&&f.fEps>0?tm.pe*f.fEps:null;
   out['EV/EBITDA']=tm.ee>0&&f.fEbitda>0?(tm.ee*f.fEbitda-c.netDebt)/c.shares:null;
   out['EV/Sales']=tm.es>0?(tm.es*f.fRev-c.netDebt)/c.shares:null;
@@ -305,15 +377,13 @@ function fairValues(c,d,sc,a,tm){
   for(const k in out)if(out[k]!=null&&!(out[k]>0))out[k]=null;
   return out;
 }
-function projection(c,d,sc,tm,phase){
-  const p=paths(c,sc),e=last(p);
-  if(!e)return null;
-  const n=p.length;
-  let v=null,how;
-  if((phase==='oplev'||phase==='capret'||phase==='decline')&&e.eps>0&&tm.pe>0){v=e.eps*tm.pe;how='P/E'}
-  else if(tm.es>0){v=(e.rev*tm.es-c.netDebt)/c.shares;how='EV/Sales'}
-  if(!(v>0))return {year:e.year,value:null,how};
-  return {year:e.year,value:v,how,cagr:(v/c.price)**(1/n)-1};
+// Price implied for one forecast year: EPS x target P/E for profitable phases, else revenue x target EV/Sales
+function priceAt(c,row,sc,tm,phase){
+  const eps=row.eps[sc],rev=row.revenue[sc];
+  if((phase==='oplev'||phase==='capret'||phase==='decline')&&eps>0&&tm.pe>0)return {v:eps*tm.pe,how:'P/E'};
+  if(tm.es>0&&rev>0){const v=(rev*tm.es-c.netDebt)/c.shares;return {v:v>0?v:null,how:'EV/Sales'}}
+  if(eps>0&&tm.pe>0)return {v:eps*tm.pe,how:'P/E'};
+  return {v:null,how:null};
 }
 </script>
 
@@ -342,28 +412,16 @@ const SAMPLES=[
  mk({t:'DCLN',name:'Dimline Media',sector:'Media',price:4.6,shares:600,beta:1.1,nd:4200,rev0:9800,gm:.4,g:[-.04,-.06,-.07],om:[.12,.1,.08,.06],fm:[.09,.08,.07,.055],da:.07,ret:[.35,.1],eg:[-.06,-.05,-.05],omT:.04,sp:.03,na:9,tg:[3.5,5,6.5]})];
 </script>
 
-<script id="fmp">
-// Live data from Financial Modeling Prep, through this site's /api/company route (the API key stays on the server).
-function normalizeFmp(raw,t){
-  const num=(...v)=>{for(const x of v)if(typeof x==='number'&&isFinite(x))return x;return 0};
-  const arr=v=>Array.isArray(v)?v:v?[v]:[];
-  const p=arr(raw.profile)[0];if(!p)throw new Error('Ticker not found');
-  const M=1e6,cfBy={};arr(raw.cashflow).forEach(x=>cfBy[x.date]=x);
-  const hist=arr(raw.income).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(i=>{const f=cfBy[i.date]||{};return{year:+String(i.fiscalYear||i.calendarYear||i.date).slice(0,4),revenue:num(i.revenue)/M,grossProfit:num(i.grossProfit)/M,opIncome:num(i.operatingIncome)/M,netIncome:num(i.netIncome)/M,eps:num(i.epsDiluted,i.epsdiluted,i.eps),ebitda:num(i.ebitda)/M,fcf:num(f.freeCashFlow,num(f.operatingCashFlow)+num(f.capitalExpenditure))/M,dividends:Math.abs(num(f.commonDividendsPaid,f.dividendsPaid,f.netDividendsPaid))/M,buybacks:Math.abs(num(f.commonStockRepurchased))/M,shares:num(i.weightedAverageShsOutDil)/M}}).filter(x=>x.revenue>0);
-  if(hist.length<2)throw new Error('Not enough financial history');
-  const L=last(hist),b=arr(raw.balance)[0];
-  const nd=b?(num(b.totalDebt)-num(b.cashAndShortTermInvestments,b.cashAndCashEquivalents))/M:0;
-  const r3=(o,k,d)=>({low:num(o[k+'Low'])/d,avg:num(o[k+'Avg'])/d,high:num(o[k+'High'])/d});
-  const estimates=arr(raw.estimates).map(e=>({year:+String(e.date).slice(0,4),revenue:r3(e,'revenue',M),eps:r3(e,'eps',1),ebitda:num(e.ebitdaAvg)?r3(e,'ebitda',M):null,analysts:num(e.numAnalystsEps,e.numAnalystsRevenue)})).filter(e=>e.year>L.year&&e.revenue.avg>0).sort((a,b)=>a.year-b.year).slice(0,5);
-  const t0=arr(raw.targets)[0];
-  return {ticker:String(p.symbol||t).toUpperCase(),name:p.companyName||t,sector:p.sector||'',currency:p.currency||'USD',price:num(p.price),shares:L.shares||num(p.marketCap)/num(p.price)/M,beta:num(p.beta)||1,netDebt:nd,history:hist,estimates,targets:t0&&t0.targetConsensus?{low:num(t0.targetLow),avg:num(t0.targetConsensus),high:num(t0.targetHigh)}:null,notes:raw.errors||{}};
-}
-async function loadFmp(t){
+<script id="live">
+// Live data from EODHD, through this site's /api/company route (the API key stays on the server).
+async function loadLive(t){
   let r;
   try{r=await fetch('api/company?symbol='+encodeURIComponent(t))}catch(e){throw new Error('live data is not reachable here (the Claude preview blocks it; the deployed site loads it)')}
-  let j=null;try{j=await r.json()}catch(e){}
-  if(!r.ok||!j)throw new Error(j&&j.error?j.error:'live data is not reachable here (HTTP '+r.status+')');
-  return normalizeFmp(j,t);
+  let c=null;try{c=await r.json()}catch(e){}
+  if(!r.ok||!c)throw new Error(c&&c.error?c.error:'live data is not reachable here (HTTP '+r.status+')');
+  if(!Array.isArray(c.history)||c.history.length<2||!(c.price>0)||!(c.shares>0))throw new Error('incomplete data returned');
+  c.estimates=c.estimates||[];c.notes=c.notes||{};
+  return c;
 }
 </script>
 
@@ -371,10 +429,9 @@ async function loadFmp(t){
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-let C=null,sc=store.get('sv_sc')||'avg',A={},TM={},phase=null;
-let cur='USD';
-const money=v=>{if(v==null||!isFinite(v))return '–';try{return new Intl.NumberFormat('en-US',{style:'currency',currency:cur,maximumFractionDigits:v<10?2:v<1000?1:0}).format(v)}catch(e){return v.toFixed(2)}};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let C=null,sc=store.get('sv_sc')||'avg',phase=null,O={},Ov={},D={},cur='USD';
+const money=v=>{if(v==null||!isFinite(v))return '–';try{return new Intl.NumberFormat('en-US',{style:'currency',currency:cur,maximumFractionDigits:Math.abs(v)<10?2:Math.abs(v)<1000?1:0}).format(v)}catch(e){return v.toFixed(2)}};
 const big=v=>{if(v==null||!isFinite(v))return '–';const a=Math.abs(v);return (v<0?'-':'')+(a>=1000?(a/1000).toFixed(a>=1e5?0:1)+'B':a.toFixed(a>=100?0:1)+'M')};
 const pct=(v,d=1)=>v==null||!isFinite(v)?'–':(v*100).toFixed(d)+'%';
 const x=v=>v==null||!isFinite(v)?'–':v.toFixed(1)+'×';
@@ -382,85 +439,209 @@ const SCN={low:'Bear',avg:'Consensus',high:'Bull'};
 $('samples').innerHTML=SAMPLES.map(s=>`<option value="${s.ticker}">${esc(s.name)} (sample)</option>`).join('');
 $('phases').innerHTML=PH.map(p=>`<span data-k="${p.k}">${p.n}</span>`).join('');
 const msg=t=>{$('msg').textContent=t||''};
+const li=a=>a.map(s=>`<li>${s}</li>`).join('');
 
+// ---- editable assumptions: each has a default computed from the data and a sentence on where it comes from
+const FIELDS=[
+ {k:'gEnd',grp:'fc',label:'Year-5 revenue growth, consensus',u:'%',step:.5},
+ {k:'mEnd',grp:'fc',label:'Year-5 net margin, consensus',u:'%',step:.5},
+ {k:'rf',grp:'dr',label:'Risk-free rate',u:'%',step:.05},
+ {k:'beta',grp:'dr',label:'Beta',u:'x',step:.05},
+ {k:'erp',grp:'dr',label:'Equity risk premium',u:'%',step:.1},
+ {k:'g',grp:'dr',label:'Terminal growth',u:'%',step:.1},
+ {k:'m0',grp:'dcf',label:'Starting FCF margin',u:'%',step:.5},
+ {k:'m',grp:'dcf',label:'FCF margin in final year',u:'%',step:.5},
+ {k:'n',grp:'dcf',label:'Forecast years',u:'n',step:1,min:5,max:15},
+ {k:'dps',grp:'ddm',label:'Dividend per share now',u:'$',step:.01},
+ {k:'g1',grp:'ddm',label:'Dividend growth, stage 1',u:'%',step:.5},
+ {k:'n1',grp:'ddm',label:'Stage-1 years',u:'n',step:1,min:1,max:15},
+ {k:'pe',grp:'mult',label:'Target P/E',u:'x',step:.5},
+ {k:'ee',grp:'mult',label:'Target EV/EBITDA',u:'x',step:.5},
+ {k:'es',grp:'mult',label:'Target EV/Sales',u:'x',step:.25},
+ {k:'pf',grp:'mult',label:'Target P/FCF',u:'x',step:.5}];
+const FK={};FIELDS.forEach(f=>FK[f.k]=f);
+const toIn=(f,v)=>v==null||!isFinite(v)?'':f.u==='%'?+(v*100).toFixed(2):f.u==='n'?Math.round(v):+v.toFixed(2);
+const fromIn=(f,s)=>{if(String(s).trim()==='')return null;const v=parseFloat(s);if(!isFinite(v))return null;return f.u==='%'?v/100:f.u==='n'?clip(Math.round(v),f.min||1,f.max||30):v};
+const show=(f,v)=>v==null||!isFinite(v)?'–':f.u==='%'?pct(v,f.step<.1?2:1):f.u==='x'?(f.k==='beta'?v.toFixed(2):x(v)):f.u==='$'?money(v):String(Math.round(v));
+const V=k=>Ov[k]!=null?Ov[k]:D[k]?D[k].v:null;
+
+function defaults(c,d,P){
+  const F=forecastDefaults(c,P.k),beta=c.beta||1,src=c.sample?'the sample data':(c.source||'the data source');
+  const r={};
+  r.gEnd={v:F.gEnd,s:F.n?`Halfway between the last analyst year's revenue growth (${pct(F.aG)}) and a ${pct(LONG_RUN_G,0)} long-run rate, because fast growth usually fades. Bear and bull keep half of their gap to consensus.`:`No analyst estimates, so the tool starts from last year's growth (${pct(F.aG)}) and fades it halfway towards ${pct(LONG_RUN_G,0)}.`};
+  r.mEnd={v:F.mEnd,s:F.aM>0.02?`Net margin implied by the last analyst year (EPS × shares ÷ revenue = ${pct(F.aM)}), held flat.`:`The company is not yet profitable (${pct(F.aM)}), so the margin rises to a typical level for the ${P.n.toLowerCase()} phase (${pct(F.mEnd,0)}).`};
+  r.rf={v:RF,s:'Approximate 10-year US Treasury yield. Set today\'s 10-year government bond yield in the stock\'s currency.'};
+  r.beta={v:beta,s:`Beta reported by ${esc(src)}: how strongly the stock moves with the market.`};
+  r.erp={v:ERP,s:'A common estimate of the extra return investors demand for stocks over bonds (long-run estimates mostly fall between 4% and 5.5%).'};
+  r.g={v:.025,s:'Roughly long-run inflation plus real growth. A company cannot outgrow the economy forever, and this must stay below the discount rate.'};
+  const m0=clip(d.fm,-1,.6);
+  r.m0={v:m0,s:`Last reported free cash flow ÷ revenue (${big(d.L.fcf)} ÷ ${big(d.L.revenue)}).`};
+  const mt=P.fcf?(P.k==='oplev'?Math.max(P.fcf,m0+.03):P.fcf):Math.max(m0,.03);
+  r.m={v:mt,s:P.fcf?`Typical mature FCF margin for a company leaving the ${P.n.toLowerCase()} phase. The margin moves in a straight line from today's level to this one.`:`Today's margin held flat (at least 3%), because mature or shrinking businesses rarely expand margins much.`};
+  r.n={v:10,s:'Years 1 to 5 come from the estimates grid. After that, growth fades in a straight line to terminal growth by the final year.'};
+  const fd=c.forwardDividend;
+  r.dps={v:fd||d.dps,s:fd?`Forward annual dividend rate from ${esc(src)}.`:`Dividends paid last fiscal year ÷ shares (${big(d.L.dividends)} ÷ ${c.shares.toFixed(0)}M).`};
+  const ec=epsCagr(C2,'avg');
+  r.g1={v:clip(ec??.025,-.1,.25),s:ec!=null?`Consensus EPS growth per year over the 5 forecast years (${pct(ec)}), capped between −10% and 25%, on the assumption that the payout ratio stays steady. Bear and bull shift it by their own EPS growth gap.`:'No usable EPS growth, so terminal growth is used.'};
+  r.n1={v:5,s:'Matches the five-year forecast window.'};
+  const cm=multiples(C2,d,'avg'),im=impliedByTarget(C2,d);
+  const cm2={pe:cm['Fwd P/E'],ee:cm['Fwd EV/EBITDA'],es:cm['Fwd EV/Sales'],pf:cm['P/FCF']};
+  ['pe','ee','es','pf'].forEach(k=>{
+    const v=P.tm[k],btn=(lab,val)=>val>0&&isFinite(val)?` <button type="button" class="lnk" data-set="${k}" data-v="${val.toFixed(2)}">use ${lab} ${val.toFixed(1)}×</button>`:'';
+    r[k]={v,s:(v?`Typical level for the ${P.n.toLowerCase()} phase.`:`Not meaningful in the ${P.n.toLowerCase()} phase, so left at 0 (off).`)+btn("current",cm2[k])+btn('analyst-target-implied',im[k])};
+  });
+  return r;
+}
+function renderInputs(){
+  ['fc','dr','dcf','ddm','mult'].forEach(g=>{
+    $('g_'+g).innerHTML=FIELDS.filter(f=>f.grp===g).map(f=>`<div class="fld"><label for="f_${f.k}">${f.label}${f.u==='%'?' (%)':f.u==='$'?` (${cur})`:''}</label><div class="frow"><input id="f_${f.k}" data-k="${f.k}" type="number" step="${f.step}" inputmode="decimal"><button type="button" class="rst" data-r="${f.k}" title="Back to default" aria-label="Reset ${f.label}">Reset</button></div><p class="def" id="d_${f.k}"></p></div>`).join('');
+  });
+}
+function syncInputs(){
+  FIELDS.forEach(f=>{
+    const el=$('f_'+f.k),ed=Ov[f.k]!=null;
+    if(document.activeElement!==el)el.value=toIn(f,V(f.k));
+    el.classList.toggle('edited',ed);
+    el.closest('.fld').querySelector('.rst').hidden=!ed;
+    $('d_'+f.k).innerHTML=`<b>Default ${show(f,D[f.k].v)}.</b> ${D[f.k].s}`;
+  });
+}
+// ---- the five-year grid
+let C2=null;
+function buildGrid(){
+  const E=C2.estimates;
+  const head=`<tr><th>Fiscal year</th>${E.map(e=>`<th>${esc(e.year)}</th>`).join('')}</tr><tr class="srcrow"><td>Basis</td>${E.map((e,i)=>`<td id="src_${i}"></td>`).join('')}</tr>`;
+  const sec=(t)=>`<tr class="sec"><td colspan="${E.length+1}">${t}</td></tr>`;
+  const inRow=(m,s,lab)=>`<tr data-s="${s}"><td>${lab}, ${SCN[s].toLowerCase()}</td>${E.map(e=>`<td><input class="cell" type="number" inputmode="decimal" step="${m==='eps'?0.01:1}" data-key="${m}|${e.year}|${s}" aria-label="${lab} ${SCN[s]} ${e.year}"></td>`).join('')}</tr>`;
+  const outRow=(m,s,lab)=>`<tr data-s="${s}"><td>${lab}, ${SCN[s].toLowerCase()}</td>${E.map((e,i)=>`<td id="${m}_${i}_${s}"></td>`).join('')}</tr>`;
+  $('grid').innerHTML=head+sec(`Revenue (${esc(cur)} millions)`)+SCS.map(s=>inRow('rev',s,'Revenue')).join('')+sec('Revenue growth')+SCS.map(s=>outRow('gr',s,'Growth')).join('')+sec(`EPS (${esc(cur)})`)+SCS.map(s=>inRow('eps',s,'EPS')).join('')+sec('Implied share price at year end')+SCS.map(s=>outRow('px',s,'Price')).join('');
+}
+function syncGrid(){
+  const E=C2.estimates,L=last(C2.history);
+  E.forEach((e,i)=>{
+    const any=SCS.some(s=>e.src[s].rev==='analyst');
+    $('src_'+i).textContent=any?`Analysts${e.analysts?` (${e.analysts})`:''}`:'Extrapolated';
+    SCS.forEach(s=>{
+      const prev=i?E[i-1].revenue[s]:L.revenue;
+      $(`gr_${i}_${s}`).textContent=pct(e.revenue[s]/prev-1);
+      const p=priceAt(C2,e,s,{pe:V('pe'),es:V('es')},phase);
+      $(`px_${i}_${s}`).textContent=money(p.v);
+    });
+  });
+  document.querySelectorAll('#grid .cell').forEach(el=>{
+    const [m,y,s]=el.dataset.key.split('|'),e=E.find(r=>String(r.year)===y);
+    const v=m==='rev'?e.revenue[s]:e.eps[s],src=e.src[s][m];
+    if(document.activeElement!==el)el.value=v==null?'':m==='eps'?v.toFixed(2):Math.abs(v)>=1000?v.toFixed(0):v.toFixed(1);
+    el.className='cell '+src;
+    el.title=src==='analyst'?'Analyst estimate':src==='model'?'Extrapolated by the tool':'Your edit (clear to restore)';
+  });
+  document.querySelectorAll('#grid tr[data-s]').forEach(tr=>tr.classList.toggle('rec',tr.dataset.s===sc));
+}
+// ---- persistence of edits per ticker
+const ekey=()=>'sv_edit_'+(C&&C.ticker);
+const save=()=>{if(Object.keys(O).length||Object.keys(Ov).length)store.set(ekey(),JSON.stringify({O,Ov}));else store.del(ekey())};
 function setCompany(c){
   C=c;cur=/^[A-Z]{3}$/.test(c.currency)?c.currency:'USD';
-  const d=derive(c),cl=classify(c,d);phase=cl.k;
-  const P=PH.find(p=>p.k===phase);
-  A={r:+(RF+clip(c.beta||1,.6,2.5)*ERP).toFixed(4),g:.025,m:P.fcf||Math.max(d.fm,.03),n:10};
-  if(phase==='oplev')A.m=Math.max(P.fcf,d.fm+.03);
-  A.m=+A.m.toFixed(3);
-  TM={...P.tm};
-  $('i_r').value=(A.r*100).toFixed(1);$('i_g').value=(A.g*100).toFixed(1);$('i_m').value=(A.m*100).toFixed(1);$('i_n').value=A.n;
-  $('t_pe').value=TM.pe;$('t_ee').value=TM.ee;$('t_es').value=TM.es;$('t_pf').value=TM.pf;
+  O={};Ov={};
+  try{const s=JSON.parse(store.get(ekey())||'null');if(s){O=s.O||{};Ov=s.Ov||{}}}catch(e){}
   $('json').value=JSON.stringify({...c,sample:undefined},(k,v)=>typeof v==='number'?+v.toFixed(4):v,1);
-  render();
+  renderInputs();
+  compute();buildGrid();render();
 }
-function readInputs(){
-  const n=id=>parseFloat($(id).value);
-  A={r:n('i_r')/100,g:n('i_g')/100,m:n('i_m')/100,n:clip(Math.round(n('i_n'))||10,5,15)};
-  TM={pe:n('t_pe')||0,ee:n('t_ee')||0,es:n('t_es')||0,pf:n('t_pf')||0};
-  render();
+function compute(){
+  const d0=derive(C),cl=classify(C,d0);phase=cl.k;
+  const P=PH.find(p=>p.k===phase);
+  const F0=forecastDefaults(C,phase);
+  C2=extend(C,{gEnd:Ov.gEnd??F0.gEnd,mEnd:Ov.mEnd??F0.mEnd},O);
+  D=defaults(C,derive(C2),P);
+  return {d0,cl,P};
 }
+function A(){return {r:V('rf')+V('beta')*V('erp'),g:V('g'),m0:V('m0'),m:V('m'),n:V('n'),dps:V('dps'),g1:Ov.g1!=null?Ov.g1:null,n1:V('n1')}}
 function render(){
-  const c=C,d=derive(c),cl=classify(c,d),P=PH.find(p=>p.k===cl.k);
-  phase=cl.k;
+  const {d0,cl,P}=compute(),c=C,c2=C2,d=derive(c2),a=A(),TM={pe:V('pe'),ee:V('ee'),es:V('es'),pf:V('pf')};
+  syncInputs();syncGrid();
+  $('resetall').hidden=!(Object.keys(O).length||Object.keys(Ov).length);
   document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===sc));
   $('name').textContent=`${c.name} (${c.ticker})`;
   $('price').textContent=money(c.price);
-  $('meta').textContent=`${c.sector||''}${c.sector?' · ':''}market cap ${big(d.mc)} · EV ${big(d.ev)}${c.sample?' · fictional sample':''}`;
-  const n0=c.estimates[0]?.analysts;
-  $('scnote').textContent=c.estimates.length?`${SCN[sc]} uses the ${sc==='low'?'lowest':sc==='high'?'highest':'average'} analyst estimate${n0?` of ${n0} analysts`:''}.`:'No analyst estimates in this data, so models use history only.';
+  $('meta').textContent=`${c.sector||''}${c.sector?' · ':''}market cap ${big(d.mc)} · EV ${big(d.ev)} · ${c.sample?'fictional sample':`data: ${c.source||'EODHD'}${c.fetchedAt?', '+new Date(c.fetchedAt).toLocaleDateString():''}`}`;
+  const nA=analystYears(c).length;
+  $('scnote').textContent=nA?`${SCN[sc]} uses the ${sc==='low'?'lowest':sc==='high'?'highest':'average'} analyst estimate for ${nA} year${nA>1?'s':''} and extrapolates the rest.`:'No analyst estimates, so all five years are extrapolated.';
   // lifecycle
   $('phase').textContent=P.n;
   document.querySelectorAll('#phases span').forEach(s=>s.classList.toggle('on',s.dataset.k===cl.k));
   const sec=PH.find(p=>p.k===cl.second);
-  $('conf').textContent=`Confidence ${Math.round(cl.conf*100)}%. Next closest: ${sec.n}. Blended revenue growth ${pct(cl.g)}.`;
-  const all=['P/E','Fwd P/E','PEG','P/S','EV/Sales','EV/EBITDA','P/FCF','Rule of 40','DCF','Reverse DCF','DDM','Shareholder yield'];
-  $('recs').innerHTML=P.rec.map(r=>`<span class="chip">${r}</span>`).join('')+all.filter(r=>!P.rec.includes(r)).filter(r=>['P/E','PEG','DDM','EV/Sales','P/S'].includes(r)).slice(0,3).map(r=>`<span class="chip off" title="Less useful in this phase">${r}</span>`).join('');
+  $('conf').textContent=`Confidence ${Math.round(cl.conf*100)}%. Next closest: ${sec.n}. ${P.why}`;
+  const all=['P/E','PEG','DDM','EV/Sales','P/S'];
+  $('recs').innerHTML=P.rec.map(r=>`<span class="chip">${r}</span>`).join('')+all.filter(r=>!P.rec.includes(r)).slice(0,3).map(r=>`<span class="chip off" title="Less useful in this phase">${r}</span>`).join('');
   $('sig').innerHTML=[
-    `Revenue ${big(d.L.revenue)}, growth last year ${pct(d.gH)}, ${c.history.length-1}-year CAGR ${pct(d.cagr)}`,
-    `Next-year consensus revenue growth ${pct(d.gF)}`,
-    `Operating margin ${pct(d.om)} (${d.omTrend>=0?'+':''}${(d.omTrend*100).toFixed(1)} pts over the period)`,
-    `FCF margin ${pct(d.fm)}, dividends + buybacks ${pct(d.payout,0)} of FCF`
+    `Revenue ${big(d0.L.revenue)}, growth last year ${pct(d0.gH)}, ${c.history.length-1}-year CAGR ${pct(d0.cagr)}`,
+    `Next-year analyst revenue growth ${pct(d0.gF)}`,
+    `Operating margin ${pct(d0.om)} (${d0.omTrend>=0?'+':''}${(d0.omTrend*100).toFixed(1)} pts over the period)`,
+    `FCF margin ${pct(d0.fm)}, dividends + buybacks ${pct(d0.payout,0)} of FCF`
   ].map(s=>`<li>${esc(s)}</li>`).join('');
   drawLc(cl.k);
   // football field
-  const fv={low:fairValues(c,d,'low',A,TM),avg:fairValues(c,d,'avg',A,TM),high:fairValues(c,d,'high',A,TM)};
-  const rows=Object.keys(MODEL).map(k=>{const v=[fv.low[k],fv.avg[k],fv.high[k]].filter(z=>z!=null);return{k,lo:v.length?Math.min(...v):null,hi:v.length?Math.max(...v):null,mid:fv[sc][k],rec:P.rec.includes(MODEL[k])}}).filter(r=>r.mid!=null||r.lo!=null);
+  const fv={};SCS.forEach(s=>fv[s]=fairValues(c2,d,s,a,TM));
+  const rows=Object.keys(MODEL).map(k=>{const v=SCS.map(s=>fv[s][k]).filter(z=>z!=null);return{k,lo:v.length?Math.min(...v):null,hi:v.length?Math.max(...v):null,mid:fv[sc][k],rec:P.rec.includes(MODEL[k])}}).filter(r=>r.mid!=null||r.lo!=null);
   const mx=Math.max(c.price,...rows.map(r=>r.hi))*1.1,pos=v=>clip(v/mx*100,0,100);
   $('ff').innerHTML=rows.map(r=>`<div class="ffrow${r.rec?'':' dim'}"><span>${r.k}</span><div class="track"><div class="px" style="left:${pos(c.price)}%"></div>${r.lo!=null?`<div class="rng" style="left:${pos(r.lo)}%;width:${Math.max(.6,pos(r.hi)-pos(r.lo))}%"></div>`:''}${r.mid!=null?`<div class="dot" style="left:${pos(r.mid)}%"></div>`:''}</div><span class="num">${money(r.mid)}</span></div>`).join('')||'<p class="note">No model produces a positive value with this data.</p>';
-  const recV=rows.filter(r=>r.rec&&r.mid!=null).map(r=>r.mid).sort((a,b)=>a-b);
+  const recV=rows.filter(r=>r.rec&&r.mid!=null).map(r=>r.mid).sort((p,q)=>p-q);
   const med=recV.length?recV[Math.floor((recV.length-1)/2)]:null;
   $('ffnote').innerHTML=med?`Median of the ${recV.length} recommended methods (${SCN[sc].toLowerCase()}): <b>${money(med)}</b>, <span class="${med>=c.price?'up':'dn'}">${med>=c.price?'+':''}${pct(med/c.price-1)}</span> vs price. Dimmed rows are less suited to this phase.`:'Dimmed rows are less suited to this phase.';
-  // projection
-  const pj={low:projection(c,d,'low',TM,phase),avg:projection(c,d,'avg',TM,phase),high:projection(c,d,'high',TM,phase)};
-  $('pyear').textContent=pj.avg?`end of ${pj.avg.year}`:'no estimates';
-  $('proj').innerHTML=pj.avg?[['low','b'],['avg','c'],['high','u']].map(([k,cls])=>`<div class="${cls}"><span class="note">${SCN[k]}</span><div class="big">${money(pj[k]?.value)}</div><span class="note">${pj[k]?.cagr!=null?`${pct(pj[k].cagr)} a year`:'–'}</span></div>`).join(''):'';
-  $('projnote').textContent=pj.avg?`Analyst ${pj.avg.how==='P/E'?'EPS':'revenue'} for ${pj.avg.year} times your target ${pj.avg.how}, before dividends.`:'';
+  // projection: last grid year
+  const E=c2.estimates,LE=last(E),n=E.length;
+  const pj={};SCS.forEach(s=>{const p=priceAt(c2,LE,s,TM,phase);pj[s]={...p,cagr:p.v>0?(p.v/c.price)**(1/n)-1:null}});
+  $('pyear').textContent=`end of ${LE.year}`;
+  $('proj').innerHTML=[['low','b'],['avg','c'],['high','u']].map(([k,cls])=>`<div class="${cls}"><span class="note">${SCN[k]}</span><div class="big">${money(pj[k].v)}</div><span class="note">${pj[k].cagr!=null?`${pct(pj[k].cagr)} a year`:'–'}</span></div>`).join('');
+  $('projnote').textContent=pj.avg.how?`${LE.year} ${pj.avg.how==='P/E'?'EPS':'revenue'} from the grid × target ${pj.avg.how}, before dividends. Each year's implied price is in the estimates grid.`:'Set a target P/E or EV/Sales to project a price.';
+  // forecast explanation
+  const Fd=forecastDefaults(c,phase);
+  $('w_fc').innerHTML=li([
+    nA?`<b>Analyst years (${analystYears(c).map(e=>e.year).join(', ')}):</b> lowest, average and highest analyst estimates for revenue and EPS from ${c.sample?'the sample data':esc(c.source||'EODHD')}. Bear uses the most pessimistic analyst and bull the most optimistic, so the range shows how much analysts disagree.`:'<b>No analyst estimates</b> were returned, so every year is extrapolated from reported results.',
+    `<b>Extrapolated years:</b> revenue growth moves in a straight line from the last analyst year to the year-5 growth below, and net margin moves to the year-5 margin. EPS = revenue × net margin ÷ ${c.shares.toFixed(0)}M shares (today's count, so buybacks are ignored).`,
+    `<b>Why fade growth:</b> very few companies sustain high growth for long, so the tool moves growth halfway back towards ${pct(LONG_RUN_G,0)} by year 5 unless you change it. The last analyst growth rate is ${pct(Fd.aG)}.`,
+    `<b>Implied price:</b> ${phase==='oplev'||phase==='capret'||phase==='decline'?'EPS × target P/E':'(revenue × target EV/Sales − net debt) ÷ shares'}, using the target multiples in the Multiples panel, which suits the ${P.n.toLowerCase()} phase.`]);
   // DCF
-  const D=dcf(c,sc,A);
-  $('dcf').innerHTML=D?`${money(D.value)} <span class="${D.value>=c.price?'up':'dn'}" style="font-size:16px">${D.value>=c.price?'+':''}${pct(D.value/c.price-1)}</span>`:'Discount rate must exceed terminal growth';
-  $('dcfkv').innerHTML=D?[[`PV of ${A.n}-year FCF`,big(D.pv)],['PV of terminal value',big(D.pvtv)],['Terminal value share of EV',pct(D.tvShare,0)],['Enterprise value',big(D.ev)],['Less net debt',big(c.netDebt)],[`Year-${A.n} revenue`,big(last(D.rows).rev)],['Current FCF margin',pct(d.fm)]].map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join(''):'';
+  const Dd=dcf(c2,sc,a);
+  $('dcf').innerHTML=Dd?`${money(Dd.value)} <span class="${Dd.value>=c.price?'up':'dn'}" style="font-size:16px">${Dd.value>=c.price?'+':''}${pct(Dd.value/c.price-1)}</span>`:'Discount rate must exceed terminal growth';
+  $('dcfkv').innerHTML=[['Discount rate (risk-free + beta × premium)',pct(a.r,2)],[`PV of ${a.n}-year FCF`,big(Dd&&Dd.pv)],['PV of terminal value',big(Dd&&Dd.pvtv)],['Terminal value share of EV',pct(Dd&&Dd.tvShare,0)],['Enterprise value',big(Dd&&Dd.ev)],['Less net debt',big(c.netDebt)],[`Year-${a.n} revenue`,big(Dd&&last(Dd.rows).rev)]].map(([p,q])=>`<span>${p}</span><b>${q}</b>`).join('');
+  $('w_dcf').innerHTML=li([
+    `<b>Revenue:</b> the ${SCN[sc].toLowerCase()} row of the estimates grid for years 1 to 5. After that, growth fades to terminal growth.`,
+    `<b>Free cash flow:</b> revenue × FCF margin. The margin moves from the starting margin to the final-year margin. FCF is operating cash flow minus capital spending, as reported.`,
+    `<b>Discount rate:</b> CAPM cost of equity = risk-free rate + beta × equity risk premium = ${pct(a.r,2)}. This is a simplification: it uses the cost of equity instead of a full WACC.`,
+    `<b>Terminal value:</b> final-year FCF × (1 + g) ÷ (r − g). It is ${pct(Dd&&Dd.tvShare,0)} of the value here. The higher that share, the more the result depends on the long-run assumptions.`,
+    `<b>Per share:</b> enterprise value − net debt (${big(c.netDebt)}, debt minus cash) ÷ ${c.shares.toFixed(0)}M shares.`]);
   // reverse DCF
-  const g=reverseDcf(c,A),cons=paths(c,'avg'),cg=cons.length?(last(cons).rev/d.L.revenue)**(1/cons.length)-1:null;
+  const g=reverseDcf(c2,a),cons=paths(c2,'avg'),cg=cons.length?(last(cons).rev/d.L.revenue)**(1/cons.length)-1:null;
   $('rdcf').textContent=g!=null?`${pct(g)} a year`:'Out of range';
-  $('rdcfkv').innerHTML=[['Implied revenue CAGR, '+A.n+' years',pct(g)],['Consensus revenue CAGR, next '+cons.length+' years',pct(cg)],['Past revenue CAGR',pct(d.cagr)],['Reading',g==null?'–':cg==null?'–':g>cg+.02?'Price assumes more than analysts':g<cg-.02?'Price assumes less than analysts':'Price in line with analysts']].map(([a,b])=>`<span>${a}</span><b>${esc(b)}</b>`).join('');
+  $('rdcfkv').innerHTML=[['Implied revenue CAGR, '+a.n+' years',pct(g)],['Consensus grid CAGR, next '+cons.length+' years',pct(cg)],['Past revenue CAGR',pct(d0.cagr)],['Reading',g==null?'–':cg==null?'–':g>cg+.02?'Price assumes more than the forecast':g<cg-.02?'Price assumes less than the forecast':'Price in line with the forecast']].map(([p,q])=>`<span>${p}</span><b>${esc(q)}</b>`).join('');
+  $('w_rdcf').innerHTML=li([
+    `<b>Question it answers:</b> what constant yearly revenue growth would make the DCF equal today's price (${money(c.price)})?`,
+    `<b>Same inputs as the DCF:</b> discount rate ${pct(a.r,2)}, terminal growth ${pct(a.g)}, margins ${pct(a.m0)} → ${pct(a.m)}, ${a.n} years. Change them in the DCF panel.`,
+    `<b>Why it helps:</b> for start-ups and fast growers, estimating fair value is unreliable. It is often more useful to judge whether the growth already priced in is realistic.`]);
   // DDM
-  const Y=ddm(c,d,sc,A);
+  const Y=ddm(c2,sc,a);
   $('ddm').textContent=Y?money(Y.value):'No dividend';
-  $('ddmkv').innerHTML=[['Dividend per share',money(d.dps)],['Dividend yield',pct(d.dps/c.price,2)],['Stage 1 growth ('+SCN[sc].toLowerCase()+')',Y?pct(Y.g1):'–'],['Cost of equity',pct(A.r)]].map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('');
+  $('ddmkv').innerHTML=[['Dividend yield',pct(a.dps/c.price,2)],['Stage-1 growth ('+SCN[sc].toLowerCase()+')',Y?pct(Y.g1):'–'],['Cost of equity',pct(a.r,2)],['Terminal growth',pct(a.g)]].map(([p,q])=>`<span>${p}</span><b>${q}</b>`).join('');
+  $('w_ddm').innerHTML=li([
+    `<b>Model:</b> the dividend grows at the stage-1 rate for ${a.n1} years, then at terminal growth forever. Each payment is discounted at the cost of equity from the DCF panel.`,
+    `<b>Why EPS growth:</b> if the share of earnings paid out stays steady, dividends grow with earnings. Bear and bull use their own EPS growth from the grid.`,
+    `<b>When to use it:</b> best for the capital return and decline phases, where dividends are the main way investors get paid. It is not meaningful for companies that don't pay dividends.`]);
   // multiples table
-  const ms={low:multiples(c,d,'low'),avg:multiples(c,d,'avg'),high:multiples(c,d,'high')};
+  const ms={};SCS.forEach(s=>ms[s]=multiples(c2,d,s));
   const ML=[['P/E','x'],['Fwd P/E','x'],['PEG','r'],['P/S','x'],['EV/Sales','x'],['Fwd EV/Sales','x'],['EV/EBITDA','x'],['Fwd EV/EBITDA','x'],['P/FCF','x'],['Rule of 40','n'],['Shareholder yield','p'],['Dividend yield','p']];
   const fm=(v,t)=>v==null||!isFinite(v)?'–':t==='x'?x(v):t==='r'?v.toFixed(2):t==='n'?v.toFixed(0):v.toFixed(1)+'%';
   const fwd=k=>/Fwd|PEG/.test(k);
-  $('mult').innerHTML=`<tr><th>Metric</th><th>Bear</th><th>Consensus</th><th>Bull</th></tr>`+ML.map(([k,t])=>`<tr class="${P.rec.includes(k)||P.rec.includes(k.replace('Fwd ',''))?'rec':''}"><td>${k}</td>${fwd(k)?['low','avg','high'].map(s=>`<td>${fm(ms[s][k],t)}</td>`).join(''):`<td></td><td>${fm(ms.avg[k],t)}</td><td></td>`}</tr>`).join('');
-  // estimates and history tables
-  const E=c.estimates;
-  $('est').innerHTML=E.length?`<tr><th>Fiscal year</th>${E.map(e=>`<th>${esc(e.year)}</th>`).join('')}</tr>`+[['Revenue',e=>e.revenue,big],['EPS',e=>e.eps,money],['EBITDA',e=>e.ebitda,big]].map(([lab,f,fmt])=>['low','avg','high'].map(s=>`<tr${s===sc?' class="rec"':''}><td>${lab}, ${SCN[s].toLowerCase()}</td>${E.map(e=>`<td>${f(e)?fmt(f(e)[s]):'–'}</td>`).join('')}</tr>`).join('')).join('')+(c.targets?`<tr><td>Price target low / avg / high</td><td colspan="${E.length}">${money(c.targets.low)} / ${money(c.targets.avg)} / ${money(c.targets.high)}</td></tr>`:''):'<tr><td>No analyst estimates available.</td></tr>';
+  $('mult').innerHTML=`<tr><th>Metric</th><th>Bear</th><th>Consensus</th><th>Bull</th></tr>`+ML.map(([k,t])=>`<tr class="${P.rec.includes(k)||P.rec.includes(k.replace('Fwd ',''))?'rec':''}"><td>${k}</td>${fwd(k)?SCS.map(s=>`<td>${fm(ms[s][k],t)}</td>`).join(''):`<td></td><td>${fm(ms.avg[k],t)}</td><td></td>`}</tr>`).join('');
+  $('w_mult').innerHTML=li([
+    `<b>Current multiples:</b> today's price ${money(c.price)} and enterprise value ${big(d.ev)} divided by the last reported year. Forward multiples use the first grid year. PEG uses the 5-year EPS growth from the grid.`,
+    `<b>Fair values:</b> target multiple × first grid year (EPS, EBITDA, revenue or FCF). For EV multiples, net debt is subtracted before dividing by shares.`,
+    `<b>Default targets</b> are typical levels for the ${P.n.toLowerCase()} phase. Use the buttons to switch to the stock's current multiple or to the multiple implied by the analyst average price target${c.targets&&c.targets.avg?` (${money(c.targets.avg)})`:''}.`,
+    `<b>Forward EBITDA</b> = first-year revenue × today's EBITDA margin (${pct(d.ebm)}), because the data has no EBITDA estimates.`]);
+  // history table
   const H=c.history;
-  $('hist').innerHTML=`<tr><th>Reported</th>${H.map(h=>`<th>${esc(h.year)}</th>`).join('')}</tr>`+[['Revenue','revenue',big],['Operating income','opIncome',big],['EBITDA','ebitda',big],['Free cash flow','fcf',big],['EPS','eps',money],['Dividends + buybacks',h=>(h.dividends||0)+(h.buybacks||0),big]].map(([lab,k,fmt])=>`<tr><td>${lab}</td>${H.map(h=>`<td>${fmt(typeof k==='function'?k(h):h[k])}</td>`).join('')}</tr>`).join('');
+  $('hist').innerHTML=`<tr><th>Reported</th>${H.map(h=>`<th>${esc(h.year)}</th>`).join('')}</tr>`+[['Revenue','revenue',big],['Operating income','opIncome',big],['EBITDA','ebitda',big],['Free cash flow','fcf',big],['EPS','eps',money],['Dividends + buybacks',h=>(h.dividends||0)+(h.buybacks||0),big]].map(([lab,k,f])=>`<tr><td>${lab}</td>${H.map(h=>`<td>${f(typeof k==='function'?k(h):h[k])}</td>`).join('')}</tr>`).join('')+(c.targets?`<tr><td>Analyst price target</td><td colspan="${H.length}">${c.targets.low!=null?`${money(c.targets.low)} / ${money(c.targets.avg)} / ${money(c.targets.high)} (low / avg / high)`:money(c.targets.avg)+' (average)'}</td></tr>`:'')+(c.rating?`<tr><td>Analyst ratings (buy / hold / sell)</td><td colspan="${H.length}">${esc((c.rating.strongBuy||0)+(c.rating.buy||0))} / ${esc(c.rating.hold||0)} / ${esc((c.rating.sell||0)+(c.rating.strongSell||0))}</td></tr>`:'');
 }
 const lcRo=new ResizeObserver(()=>phase&&drawLc(phase));lcRo.observe($('lc'));
 function drawLc(k){
@@ -472,16 +653,28 @@ function drawLc(k){
 }
 async function analyse(t){
   t=(t||'').trim().toUpperCase();if(!t)return;
-  const s=SAMPLES.find(x=>x.ticker===t);
+  const s=SAMPLES.find(q=>q.ticker===t);
   if(s){msg('');setCompany(s);store.set('sv_last',t);return}
   msg(`Loading ${t}…`);
-  try{const c=await loadFmp(t);const miss=Object.keys(c.notes).filter(k=>['estimates','targets','balance'].includes(k));msg(miss.length?`Loaded ${t}, but some data was unavailable: ${miss.map(k=>c.notes[k]).join('; ')}.`:(c.estimates.length?'':`Loaded ${t}, but no analyst estimates were returned.`));setCompany(c);store.set('sv_last',t)}
+  try{const c=await loadLive(t);const n=Object.values(c.notes);msg(n.length?`Loaded ${c.ticker}, but: ${n.join('; ')}.`:'');setCompany(c);store.set('sv_last',t)}
   catch(e){msg(`Could not load ${t}: ${e.message}. Try a sample (NOVA, HYPR, LEVR, CAPR, DCLN) or paste data below.`)}
 }
+// ---- events
 $('search').addEventListener('submit',e=>{e.preventDefault();analyse($('tick').value)});
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{sc=b.dataset.s;store.set('sv_sc',sc);render()}));
-['i_r','i_g','i_m','i_n','t_pe','t_ee','t_es','t_pf'].forEach(id=>$(id).addEventListener('input',readInputs));
-$('apply').addEventListener('click',()=>{try{const c=JSON.parse($('json').value);if(!c.history||c.history.length<2||!c.price||!c.shares)throw new Error('needs price, shares and at least two years of history');c.estimates=c.estimates||[];c.netDebt=c.netDebt||0;msg('Custom data applied.');setCompany(c)}catch(e){msg('Could not apply data: '+e.message)}});
+document.addEventListener('input',e=>{
+  const el=e.target;if(!C)return;
+  if(el.dataset.k){const f=FK[el.dataset.k],v=fromIn(f,el.value);if(v==null)delete Ov[f.k];else Ov[f.k]=v;save();render()}
+  else if(el.classList.contains('cell')){const v=parseFloat(el.value);if(el.value.trim()===''||!isFinite(v))delete O[el.dataset.key];else O[el.dataset.key]=v;save();render()}
+});
+document.addEventListener('focusout',e=>{if(C&&(e.target.dataset.k||e.target.classList.contains('cell')))setTimeout(render,0)});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!C)return;
+  if(b.dataset.r){delete Ov[b.dataset.r];save();render()}
+  else if(b.dataset.set){Ov[b.dataset.set]=parseFloat(b.dataset.v);save();render()}
+  else if(b.id==='resetall'){O={};Ov={};save();render()}
+});
+$('apply').addEventListener('click',()=>{try{const c=JSON.parse($('json').value);if(!c.history||c.history.length<2||!c.price||!c.shares)throw new Error('needs price, shares and at least two years of history');c.estimates=c.estimates||[];c.netDebt=c.netDebt||0;c.sample=false;c.source=c.source||'pasted data';msg('Custom data applied.');setCompany(c)}catch(e){msg('Could not apply data: '+e.message)}});
 const start=store.get('sv_last');if(start&&!SAMPLES.some(s=>s.ticker===start)){setCompany(SAMPLES[2]);analyse(start)}else analyse(start||'LEVR');
 }
 </script>
