@@ -23,7 +23,17 @@ h2{font-size:20px}h3{font-size:16px}
 .strip form{display:flex;gap:8px;flex-wrap:wrap}
 input,select,button{font:inherit;font-size:16px}
 input,select{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
-.strip input{width:11em;text-transform:uppercase;border-color:#fff}
+.strip input{width:min(22em,70vw);border-color:#fff}
+.combo{position:relative}
+#sugg{position:absolute;z-index:20;left:0;top:calc(100% + 4px);width:max(100%,26em);max-width:calc(100vw - 32px);max-height:min(60vh,420px);overflow-y:auto;margin:0;padding:4px 0;list-style:none;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+#sugg li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 12px;min-height:44px;cursor:pointer}
+#sugg li[aria-selected=true],#sugg li:hover{background:var(--zone)}
+#sugg .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sugg .sy{font-variant-numeric:tabular-nums;color:var(--co2);font-weight:600;white-space:nowrap}
+#sugg .mt{grid-column:1/-1;font-size:13px;color:var(--mut)}
+#sugg li.info{display:block;cursor:default;font-size:13px;color:var(--mut);min-height:0}
+#sugg li.info:hover{background:none}
+mark.hl{background:none;color:inherit;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px}
 button{min-height:44px;padding:8px 14px;border-radius:6px;border:1px solid var(--co2);background:var(--card);color:var(--co2);cursor:pointer;font-weight:600}
 .strip button{background:#fff;color:var(--co);border-color:#fff}
 .strip .ghost{background:transparent;color:#fff}
@@ -79,7 +89,7 @@ textarea{width:100%;min-height:220px;font:13px/1.4 ui-monospace,monospace;paddin
 .dlg{display:none;margin-top:12px}.dlg.open{display:block}
 .scroll{overflow-x:auto}
 @media(max-width:860px){.verdict{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){table{font-size:13px}.ffrow{grid-template-columns:6.5em minmax(0,1fr) 4.8em}.inputs{grid-template-columns:minmax(0,1fr)}.seg button{min-width:0;flex:1;padding:8px 4px}.seg{display:flex}}
+@media(max-width:600px){table{font-size:13px}.ffrow{grid-template-columns:6.5em minmax(0,1fr) 4.8em}.inputs{grid-template-columns:minmax(0,1fr)}.seg button{min-width:0;flex:1;padding:8px 4px}.seg{display:flex;width:100%}}
 @media(prefers-reduced-motion:no-preference){.rng,.dot{transition:left .35s,width .35s}}
 .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;align-items:start}
@@ -102,9 +112,11 @@ mark.edmark{background:light-dark(#fff4c2,#3a3110);color:inherit;padding:0 3px;b
 <body>
 <header class="strip">
   <h1>Stock valuation</h1>
-  <form id="search" autocomplete="off">
-    <input id="tick" aria-label="Ticker" placeholder="AAPL or SAP.XETRA" list="samples">
-    <datalist id="samples"></datalist>
+  <form id="search" autocomplete="off" role="search">
+    <div class="combo">
+      <input id="tick" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg" aria-label="Company name or ticker" placeholder="Company name or ticker" autocomplete="off" spellcheck="false">
+      <ul id="sugg" role="listbox" aria-label="Matching stocks" hidden></ul>
+    </div>
     <button type="submit">Analyse</button>
   </form>
 </header>
@@ -436,7 +448,6 @@ const big=v=>{if(v==null||!isFinite(v))return '–';const a=Math.abs(v);return (
 const pct=(v,d=1)=>v==null||!isFinite(v)?'–':(v*100).toFixed(d)+'%';
 const x=v=>v==null||!isFinite(v)?'–':v.toFixed(1)+'×';
 const SCN={low:'Bear',avg:'Consensus',high:'Bull'};
-$('samples').innerHTML=SAMPLES.map(s=>`<option value="${s.ticker}">${esc(s.name)} (sample)</option>`).join('');
 $('phases').innerHTML=PH.map(p=>`<span data-k="${p.k}">${p.n}</span>`).join('');
 const msg=t=>{$('msg').textContent=t||''};
 const li=a=>a.map(s=>`<li>${s}</li>`).join('');
@@ -660,7 +671,64 @@ async function analyse(t){
   catch(e){msg(`Could not load ${t}: ${e.message}. Try a sample (NOVA, HYPR, LEVR, CAPR, DCLN) or paste data below.`)}
 }
 // ---- events
-$('search').addEventListener('submit',e=>{e.preventDefault();analyse($('tick').value)});
+// ---- search: company names or tickers, with live suggestions
+const tick=$('tick'),sugg=$('sugg');
+let sItems=[],sIdx=-1,sSeq=0,sTimer=null,sLive=true;
+const hl=(text,q)=>{const t=String(text),i=t.toLowerCase().indexOf(q.toLowerCase());return i<0||!q?esc(t):esc(t.slice(0,i))+'<mark class="hl">'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length))};
+const looksLikeTicker=q=>/^[A-Za-z0-9\-]{1,6}(\.[A-Za-z0-9]{1,10})?$/.test(q)&&(q===q.toUpperCase()||q.includes('.'));
+function openList(open){sugg.hidden=!open;tick.setAttribute('aria-expanded',open)}
+function paint(q,note){
+  sugg.innerHTML=sItems.map((it,i)=>`<li role="option" id="opt_${i}" data-i="${i}" aria-selected="${i===sIdx}"><span class="nm">${hl(it.name,q)}</span><span class="sy">${hl(it.symbol,q)}</span><span class="mt">${esc([it.sample?'Fictional sample':it.exchange,it.country,it.price!=null?`last close ${it.price.toFixed(2)} ${it.currency||''}`:''].filter(Boolean).join(' · '))}</span></li>`).join('')+(note?`<li class="info" role="presentation">${esc(note)}</li>`:'');
+  tick.setAttribute('aria-activedescendant',sIdx>=0?'opt_'+sIdx:'');
+  openList(!!(sItems.length||note));
+}
+function sampleHits(q){const l=q.toLowerCase();return SAMPLES.filter(s=>s.ticker.toLowerCase().startsWith(l)||s.name.toLowerCase().includes(l)).map(s=>({symbol:s.ticker,name:s.name,sample:true,country:'',price:s.price,currency:'USD'}))}
+async function suggest(){
+  const q=tick.value.trim(),seq=++sSeq;
+  if(q.length<1){sItems=[];sIdx=-1;openList(false);return}
+  const local=sampleHits(q);
+  sItems=local;sIdx=-1;
+  if(q.length<2){paint(q,local.length?'':'Keep typing to search all stocks');return}
+  paint(q,'Searching…');
+  let note='';
+  try{
+    const r=await fetch('api/search?q='+encodeURIComponent(q));
+    const j=await r.json().catch(()=>null);
+    if(seq!==sSeq)return;
+    if(!r.ok||!j||!Array.isArray(j.results))throw new Error(j&&j.error||'unavailable');
+    sItems=local.concat(j.results);
+    if(!sItems.length)note='No matching stocks. You can still press Enter to try it as a ticker.';
+  }catch(e){
+    if(seq!==sSeq)return;
+    sLive=false;
+    note=/EODHD_API_KEY|limit|rejected/.test(e.message)?e.message:'Name search works on the deployed site. Here, try the samples or a ticker.';
+  }
+  paint(q,note);
+}
+function choose(it){openList(false);tick.value=it.sample?it.symbol:`${it.name} (${it.symbol})`;tick.blur();analyse(it.symbol)}
+tick.addEventListener('input',()=>{clearTimeout(sTimer);sTimer=setTimeout(suggest,220)});
+tick.addEventListener('focus',()=>{if(tick.value.trim())suggest()});
+tick.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    if(sugg.hidden){suggest();return}
+    e.preventDefault();if(!sItems.length)return;
+    sIdx=e.key==='ArrowDown'?(sIdx+1)%sItems.length:(sIdx<=0?sItems.length-1:sIdx-1);
+    paint(tick.value.trim(),'');const el=$('opt_'+sIdx);if(el)el.scrollIntoView({block:'nearest'});
+  }else if(e.key==='Escape'){openList(false);sIdx=-1}
+});
+sugg.addEventListener('mousedown',e=>e.preventDefault());
+sugg.addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(li)choose(sItems[+li.dataset.i])});
+tick.addEventListener('blur',()=>setTimeout(()=>openList(false),120));
+$('search').addEventListener('submit',e=>{
+  e.preventDefault();clearTimeout(sTimer);
+  const q=tick.value.trim();if(!q)return;
+  if(!sugg.hidden&&sIdx>=0&&sItems[sIdx])return choose(sItems[sIdx]);
+  const m=q.match(/\(([A-Z0-9.\-]+)\)$/);if(m)return choose({symbol:m[1],name:q.replace(/\s*\([^)]*\)$/,'')});
+  const exact=sItems.find(it=>it.symbol.toUpperCase()===q.toUpperCase()||it.code&&it.code.toUpperCase()===q.toUpperCase()&&it.exchange==='US');
+  if(exact)return choose(exact);
+  if(looksLikeTicker(q)||!sItems.length){openList(false);return analyse(q)}
+  choose(sItems[0]);
+});
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{sc=b.dataset.s;store.set('sv_sc',sc);render()}));
 document.addEventListener('input',e=>{
   const el=e.target;if(!C)return;
