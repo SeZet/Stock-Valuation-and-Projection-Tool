@@ -13,6 +13,7 @@ Five fictional sample tickers (NOVA, HYPR, LEVR, CAPR, DCLN) work without any AP
 
 - `index.html`: the whole front end (no build step).
 - `api/company.js`: a Vercel serverless function. `GET /api/company?symbol=AAPL` calls [EODHD](https://eodhd.com) for fundamentals (financial statements, analyst estimates, analyst rating and price target) and the latest price, and returns one normalized company object. The API key never reaches the browser. Responses are cached at Vercel's edge for 6 hours (`s-maxage=21600`), so repeat searches don't use up your EODHD quota.
+- `api/search.js`: `GET /api/search?q=apple` uses EODHD's search API (1 call per new query, cached for a day) to suggest matching stocks while you type a company name, ticker or ISIN.
 - Tickers use EODHD's `CODE.EXCHANGE` format (`SAP.XETRA`, `VOD.LSE`). A ticker without a suffix is looked up as `.US`.
 
 ### What EODHD provides
