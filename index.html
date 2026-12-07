@@ -101,6 +101,80 @@ textarea{width:100%;min-height:220px;font:13px/1.4 ui-monospace,monospace;paddin
 .def{margin:0;font-size:13px;color:var(--mut);line-height:1.4}.def b{color:var(--ink);font-weight:600}
 input.edited,.cell.edited{background:light-dark(#fff4c2,#3a3110);border-color:light-dark(#d9a400,#c9a227)}
 mark.edmark{background:light-dark(#fff4c2,#3a3110);color:inherit;padding:0 3px;border-radius:3px}
+.tabs{background:var(--co);padding:0 max(5vw,16px);border-top:1px solid rgba(255,255,255,.25)}
+.tabs .wrap{display:flex;gap:4px}
+.tabs a{color:#fff;text-decoration:none;font-weight:600;padding:10px 16px;min-height:44px;display:inline-flex;align-items:center;border-bottom:3px solid transparent;opacity:.8}
+.tabs a[aria-current=page]{border-bottom-color:#fff;opacity:1}
+.learn-hero h2{font-size:clamp(28px,4vw,40px);text-wrap:balance;margin-bottom:10px}
+.lede{font-size:17px;max-width:70ch;margin:0 0 16px}
+.toc{display:flex;gap:6px;padding-bottom:4px}
+.toc a{flex:none;color:var(--co2);font-weight:600;font-size:14px;text-decoration:none;border:1px solid var(--co2);border-radius:99px;padding:6px 12px;min-height:36px;display:inline-flex;align-items:center}
+.learn article{max-width:880px}
+.learn article{margin-bottom:40px;scroll-margin-top:16px}
+.learn h3{font-size:clamp(20px,2.6vw,26px);margin-bottom:10px}
+.learn h4{font-family:"Space Grotesk",Inter,sans-serif;font-size:17px;margin:0 0 6px}
+.learn p,.learn li{max-width:70ch}
+.learn li{margin-bottom:6px}
+.tip{background:var(--zone);border-left:4px solid var(--co2);padding:10px 14px;border-radius:4px}
+.defs{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:8px 18px;margin:0}
+.defs dt{font-weight:600}.defs dd{margin:0}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.mcard{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--card)}
+.mcard p{margin:0 0 8px;font-size:15px}.mcard .use{font-size:14px;color:var(--mut);margin:0}
+.lt td,.lt th{white-space:normal;text-align:left}
+.steps li{margin-bottom:10px}
+.tryit{margin-top:6px}
+@media(max-width:600px){.defs{grid-template-columns:minmax(0,1fr)}.defs dd{margin-bottom:8px}}
+.subnav{display:flex;gap:6px;flex-wrap:wrap}
+.subnav a{color:var(--co2);font-weight:600;text-decoration:none;padding:8px 14px;min-height:44px;display:inline-flex;align-items:center;border-radius:8px;border:1px solid var(--co2)}
+.subnav a[aria-current=page]{background:var(--co2);color:var(--bg)}
+.ref-head{padding-bottom:0}.ref-head h3{font-size:24px}
+.ln{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:32px;align-items:start}
+.ln-toc{position:sticky;top:12px;font-size:14px;max-height:calc(100vh - 24px);overflow-y:auto}
+.ln-toc ol{margin:4px 0 14px;padding:0;list-style:none}
+.ln-toc li a{display:flex;gap:8px;padding:6px 8px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.35}
+.ln-toc li a:hover{background:var(--zone)}.ln-toc li.on a{background:var(--zone);font-weight:600;color:var(--co2)}
+.ln-toc .ck{flex:none;width:1.1em;color:var(--bull);font-weight:700}
+.ln-toc .pt{font-weight:600;margin-top:8px;display:block}
+.ln-home{width:100%;text-align:left;margin-bottom:10px}
+.ln-progress{height:8px;border-radius:99px;background:var(--zone);overflow:hidden;margin:4px 0}
+.ln-progress span{display:block;height:100%;background:var(--bull)}
+.ln-main{max-width:760px}
+.ln-main h3{font-size:clamp(24px,3.2vw,32px);margin:4px 0 14px;text-wrap:balance}
+.ln-main h4{font-family:"Space Grotesk",Inter,sans-serif;font-size:19px;margin:28px 0 6px}
+.ln-main p,.ln-main li{font-size:16.5px}
+.ln-main li{margin-bottom:6px}
+.ln-box{border-radius:10px;padding:12px 16px;margin:16px 0;border:1px solid var(--line)}
+.ln-box p{margin:6px 0}
+.ln-tag{display:inline-block;font-size:13px;font-weight:600;color:var(--co2);margin-bottom:2px}
+.ln-key{background:var(--zone);border-color:transparent;border-left:4px solid var(--co2)}
+.ln-try{border-color:var(--co2)}
+.ln-try ol{margin:6px 0 10px;padding-left:20px}
+.ln-quiz .ln-q{font-weight:600}
+.ln-opts{display:grid;gap:6px}
+.ln-opts button{text-align:left;font-weight:500;border-color:var(--line);color:var(--ink)}
+.ln-opts button.right{border-color:var(--bull);background:light-dark(#e8f7ef,#0f2a1d);font-weight:600}
+.ln-opts button.wrong{border-color:var(--bear);background:light-dark(#fdeceb,#2e1413)}
+.ln-opts button.dim{opacity:.55}
+.ln-fb{margin:10px 0 0}.ln-fb.right b{color:var(--bull)}.ln-fb.wrong b{color:var(--bear)}
+.ln-demo{background:var(--card)}
+.ln-demo .dm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px 18px;margin:8px 0}
+.ln-demo label{font-size:13px;color:var(--mut);display:grid;gap:2px}
+.ln-demo input[type=range]{width:100%;min-height:32px;padding:0;border:0;background:none}
+.ln-demo output{font-weight:600;color:var(--ink)}
+.ln-demo .out{font-family:"Space Grotesk";font-size:22px;font-weight:600}
+.ln-deeper{font-size:14px;color:var(--mut);margin-top:20px}
+.ln-nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);margin-top:28px;padding-top:16px}
+.ln-nav label{display:flex;gap:8px;align-items:center;font-size:14px;min-height:44px}
+.ln-nav input{min-height:0;width:20px;height:20px}
+.btnp{background:var(--co2);color:var(--bg)}
+.ln-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.ln-card{display:flex;gap:12px;text-align:left;align-items:flex-start;font-weight:400;color:var(--ink);border-color:var(--line);padding:12px 14px}
+.ln-card b{display:block}.ln-card .note{display:block}
+.ln-card .num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--zone);color:var(--co2);display:grid;place-items:center;font-weight:700;font-size:14px}
+.ln-card.done .num{background:var(--bull);color:var(--bg)}
+.ln-start{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:14px 0 6px}
+@media(max-width:860px){.ln{grid-template-columns:minmax(0,1fr)}.ln-toc{position:static;max-height:none}.ln-toc ol{display:none}.ln-toc .pt{display:none}}
 .cell{width:6.6em;min-height:38px;padding:4px 6px;text-align:right;font-size:14px;font-variant-numeric:tabular-nums}
 .cell.model{font-style:italic;color:var(--mut)}
 .grid5 td{padding:3px 6px}
@@ -120,7 +194,9 @@ mark.edmark{background:light-dark(#fff4c2,#3a3110);color:inherit;padding:0 3px;b
     <button type="submit">Analyse</button>
   </form>
 </header>
+<nav class="tabs" aria-label="Views"><div class="wrap"><a href="#tool" id="tab-tool">Valuation</a><a href="#learn" id="tab-learn">Learn</a></div></nav>
 <main>
+<div id="view-tool">
 <section class="band">
   <div class="wrap">
     <div class="msg" id="msg" role="status"></div>
@@ -161,7 +237,7 @@ mark.edmark{background:light-dark(#fff4c2,#3a3110);color:inherit;padding:0 3px;b
   <div class="wrap">
     <div class="panel">
       <h3>Five-year estimates by scenario</h3>
-      <p class="note">Every revenue and EPS cell can be edited. Plain cells are analyst estimates, <i>italic</i> cells are extrapolated by the tool, and <mark class="edmark">highlighted</mark> cells are your edits. Clear a cell to restore its default. All models below use this grid.</p>
+      <p class="note">Every revenue, growth % and EPS cell can be edited. Changing a growth rate updates that year's revenue, and changing revenue updates its growth rate. Later analyst years keep their own revenue, and extrapolated years build on your change. Plain cells are analyst estimates, <i>italic</i> cells are extrapolated by the tool, and <mark class="edmark">highlighted</mark> cells are your edits. Clear a cell to restore its default. All models below use this grid.</p>
       <div class="scroll"><table id="grid" class="grid5"></table></div>
       <div class="inputs" id="g_fc"></div>
       <details class="why"><summary>Which data is used and why</summary><ul id="w_fc"></ul></details>
@@ -209,6 +285,149 @@ mark.edmark{background:light-dark(#fff4c2,#3a3110);color:inherit;padding:0 3px;b
     </div>
   </div>
 </section>
+</div>
+<div id="view-learn" hidden>
+<section class="band zone learn-hero">
+  <div class="wrap">
+    <h2>Learn stock valuation</h2>
+    <p class="lede">Work through the course step by step, or use the reference overview to look something up.</p>
+    <nav class="subnav" aria-label="Learn sections"><a href="#learn" id="sub-course">Course</a><a href="#overview" id="sub-ref">Reference overview</a></nav>
+  </div>
+</section>
+<section class="band" id="learn-course"><div class="wrap ln">
+  <aside class="ln-toc" id="ln-toc"></aside>
+  <div class="ln-main" id="ln-main"></div>
+</div></section>
+<div id="learn-ref" hidden>
+<section class="band ref-head"><div class="wrap">
+    <h3>Reference overview</h3>
+    <p class="note">Everything on one page: the ideas behind every number in the tool. Use the course for a guided path.</p>
+    <nav class="toc scroll" aria-label="Overview sections"><a href="#overview" data-to="l-basics">1. Basics</a><a href="#overview" data-to="l-numbers">2. Key numbers</a><a href="#overview" data-to="l-methods">3. Methods</a><a href="#overview" data-to="l-life">4. Lifecycle</a><a href="#overview" data-to="l-analysts">5. Analysts &amp; scenarios</a><a href="#overview" data-to="l-howto">6. Using the tool</a><a href="#overview" data-to="l-example">7. Worked example</a><a href="#overview" data-to="l-pitfalls">8. Pitfalls</a><a href="#overview" data-to="l-glossary">Glossary</a></nav>
+</div></section>
+<section class="band"><div class="wrap learn">
+
+<article id="l-basics">
+<h3>1. Price is what you pay, value is what you get</h3>
+<p>The <b>price</b> is what the market charges for one share today. The <b>value</b> is your estimate of what that share is really worth. If your estimate is clearly above the price, the stock may be cheap. If it is below, the market may be expecting more than the business can deliver.</p>
+<p>There are two families of methods, and good analysis uses both:</p>
+<ul>
+<li><b>Intrinsic value</b> (DCF, dividend discount model): forecast the cash the company will generate and translate it into today's money. Slow and assumption-heavy, but it forces you to think about the business.</li>
+<li><b>Relative value</b> (multiples such as P/E or EV/Sales): compare the price with a measure such as earnings or sales, and judge whether that ratio is high or low for this kind of company. Quick, but only as good as the comparison.</li>
+</ul>
+<p class="tip"><b>Key idea:</b> every valuation is a set of assumptions about the future. The tool's job is to make those assumptions visible and easy to change, not to give you one "correct" number.</p>
+</article>
+
+<article id="l-numbers">
+<h3>2. The numbers you need to know</h3>
+<dl class="defs">
+<dt>Revenue (sales)</dt><dd>All the money customers paid the company in a year. Growth in revenue is the first sign of a growing business.</dd>
+<dt>Operating margin</dt><dd>Operating profit ÷ revenue. How many cents of each dollar of sales are left after running the business. Rising margins mean the company is getting more efficient as it grows ("operating leverage").</dd>
+<dt>EPS (earnings per share)</dt><dd>Net profit ÷ number of shares. The profit that belongs to one share.</dd>
+<dt>Free cash flow (FCF)</dt><dd>Cash from operations minus investment in equipment and buildings. Cash the company could pay out without shrinking. Harder to dress up than profit, so many investors trust it more.</dd>
+<dt>EBITDA</dt><dd>Earnings before interest, taxes, depreciation and amortisation. A rough measure of operating cash generation, often used to compare companies with different debt levels.</dd>
+<dt>Market capitalisation</dt><dd>Share price × number of shares: what the market charges for all the shares.</dd>
+<dt>Net debt and enterprise value (EV)</dt><dd>Net debt = debt − cash. EV = market cap + net debt: what you would pay to buy the whole business, including its debts. Ratios that use EV (EV/Sales, EV/EBITDA) compare fairly between companies with lots of debt and those with lots of cash.</dd>
+</dl>
+<p>In the tool, the "Reported" table under the estimates grid shows these numbers for past years, and the lifecycle panel summarises growth and margins.</p>
+</article>
+
+<article id="l-methods">
+<h3>3. The valuation methods in the tool</h3>
+<div class="mgrid">
+<div class="mcard"><h4>Discounted cash flow (DCF)</h4><p>Forecast free cash flow year by year, then discount it: a dollar in ten years is worth less than a dollar today, because you could invest today's dollar and because the future is uncertain. The <b>discount rate</b> expresses that. The tool builds it as risk-free rate + beta × equity risk premium (the CAPM formula). After the forecast years, a <b>terminal value</b> covers all later years, assuming slow, steady growth forever.</p><p class="use"><b>Use when</b> cash flows are positive or will be soon. <b>Watch</b> the terminal value share: if it is 70% or more, the result depends mostly on the long-run assumptions.</p></div>
+<div class="mcard"><h4>Reverse DCF</h4><p>Turns the question around: what growth does today's price already assume? If the price implies 25% growth a year for ten years and analysts expect 10%, the market is optimistic.</p><p class="use"><b>Use when</b> the future is very uncertain (start-ups, hyper growth). It is often easier to judge whether an assumption is realistic than to guess a fair value.</p></div>
+<div class="mcard"><h4>Dividend discount model (DDM)</h4><p>Values the share as the sum of all future dividends, discounted to today. The tool uses two stages: faster growth for a few years, then steady terminal growth.</p><p class="use"><b>Use when</b> the company pays a steady dividend (capital return phase). Not meaningful for companies that don't pay one.</p></div>
+<div class="mcard"><h4>P/E and PEG</h4><p><b>P/E</b> = price ÷ EPS: how many years of today's profit you pay for. <b>Forward P/E</b> uses next year's expected EPS. <b>PEG</b> = forward P/E ÷ EPS growth rate in %: a P/E of 30 with 30% growth gives a PEG of 1, which many investors consider fair.</p><p class="use"><b>Use when</b> profits are positive and fairly stable.</p></div>
+<div class="mcard"><h4>P/S and EV/Sales</h4><p>Price or enterprise value ÷ revenue. They work even when the company makes losses, which is why they are used for young, fast-growing firms. A high EV/Sales is only justified if margins will eventually be high.</p><p class="use"><b>Use when</b> profits are negative or not yet meaningful.</p></div>
+<div class="mcard"><h4>EV/EBITDA and P/FCF</h4><p>Compare the whole business value with operating cash generation, or the share price with free cash flow. P/FCF of 20 means a 5% free-cash-flow yield.</p><p class="use"><b>Use when</b> the business is profitable. EV/EBITDA also suits companies with a lot of debt.</p></div>
+<div class="mcard"><h4>Rule of 40</h4><p>Revenue growth % + FCF margin %. For software and other high-growth companies, 40 or more is considered healthy: either fast growth, high profitability, or a balance of both.</p><p class="use"><b>Use when</b> judging growth companies that are not yet very profitable.</p></div>
+<div class="mcard"><h4>Analyst price targets</h4><p>The price analysts expect in about 12 months. Useful as a reference point, but targets often follow the share price and are usually optimistic.</p><p class="use"><b>Use as</b> a reference, not a valuation method of its own.</p></div>
+</div>
+</article>
+
+<article id="l-life">
+<h3>4. The company lifecycle: why one method doesn't fit all</h3>
+<p>Companies move through phases, and the right measuring tool changes with them. A P/E ratio says nothing about a start-up that makes losses, and an EV/Sales ratio says little about a mature company that returns cash. The tool classifies each company automatically from revenue size, growth (past and expected), operating margin and its trend, and how much cash it returns to shareholders. It shows how confident the classification is and which phase is the next closest.</p>
+<div class="scroll"><table class="stack lt">
+<tr><th>Phase</th><th>Typical signs</th><th>Methods that work best</th></tr>
+<tr><td>Start-up</td><td>Small revenue, large losses, cash burn</td><td>EV/Sales, P/S, reverse DCF</td></tr>
+<tr><td>Hyper growth</td><td>Revenue growth above about 25%, thin or negative margins</td><td>EV/Sales, Rule of 40, reverse DCF, long DCF</td></tr>
+<tr><td>Operating leverage</td><td>Growth of 8–25%, margins widening quickly</td><td>Forward P/E, PEG, EV/EBITDA, P/FCF, DCF</td></tr>
+<tr><td>Capital return</td><td>Slow growth, high and stable margins, dividends and buybacks</td><td>P/E, P/FCF, DDM, DCF, shareholder yield</td></tr>
+<tr><td>Decline</td><td>Shrinking revenue, falling margins</td><td>EV/EBITDA, P/FCF, DDM, DCF (cash still to harvest, debt)</td></tr>
+</table></div>
+<p>In the fair-value chart, methods that don't suit the phase are dimmed, and the summary uses only the recommended ones.</p>
+</article>
+
+<article id="l-analysts">
+<h3>5. Analyst estimates and bear, consensus and bull scenarios</h3>
+<p>Professional analysts publish forecasts of revenue and EPS for the next one to three years. The data gives the <b>lowest</b>, <b>average</b> and <b>highest</b> estimate for each year:</p>
+<ul>
+<li><b>Bear</b> uses the most pessimistic analyst.</li>
+<li><b>Consensus</b> uses the average of all analysts.</li>
+<li><b>Bull</b> uses the most optimistic analyst.</li>
+</ul>
+<p>The gap between bear and bull shows how much experts disagree. A wide gap means more uncertainty. The fair-value chart draws each method as a bar from its bear value to its bull value, with a mark for the scenario you selected.</p>
+<p>Analysts rarely forecast more than two or three years ahead. To fill the five-year grid, the tool <b>extrapolates</b> the later years (shown in italics): growth moves step by step from the last analyst year towards a slower year-5 rate, because very few companies keep growing fast for long.</p>
+</article>
+
+<article id="l-howto">
+<h3>6. How to use the tool, step by step</h3>
+<ol class="steps">
+<li><b>Search</b> for a company by name or ticker in the search bar, then pick it from the list. The five fictional samples (NOVA, HYPR, LEVR, CAPR, DCLN) show one company per lifecycle phase. They are a good place to practise.</li>
+<li><b>Read the lifecycle panel.</b> Does the phase match what you know about the company? The highlighted chips tell you which methods to trust.</li>
+<li><b>Look at the fair-value chart.</b> Where do the recommended methods sit compared with the dashed price line? Bars far to the right of the line suggest the stock is cheap, and bars to the left suggest it is expensive.</li>
+<li><b>Check the five-year grid.</b> Are the growth rates believable? You can edit any revenue, growth % or EPS cell. Change a growth rate and the revenue updates, or change revenue and the growth rate updates. Plain cells come from analysts, italic cells are extrapolated, and highlighted cells are your edits.</li>
+<li><b>Challenge the assumptions</b> in each model panel. Every input shows its default and where it comes from. Open "Which data is used and why" for the reasoning. Change one input at a time and watch how much the result moves. That shows you which assumptions matter most.</li>
+<li><b>Switch scenarios.</b> Would you still want to own the stock in the bear case? A stock that only looks good in the bull case carries more risk.</li>
+<li><b>Use Reset</b> on a single input, clear a grid cell, or use "Reset all my edits" to return to the defaults. Your edits are saved in your browser for each ticker.</li>
+</ol>
+<p><button type="button" class="tryit" data-try="LEVR">Try it with the LEVR sample</button></p>
+</article>
+
+<article id="l-example">
+<h3>7. Worked example: Leverpoint Software (fictional sample)</h3>
+<ol class="steps">
+<li>Leverpoint grows revenue about 14% a year and its operating margin rose from 9% to 21% in three years. The tool classifies it as <b>operating leverage</b>.</li>
+<li>For this phase, forward P/E, PEG, EV/EBITDA, P/FCF and DCF are recommended. EV/Sales is dimmed.</li>
+<li>The DCF uses the consensus revenue path and lets the free-cash-flow margin rise from today's level to a mature level. With the default discount rate, the DCF value comes out below the share price. That means the price already assumes more than the default inputs.</li>
+<li>The reverse DCF shows the growth the price implies. Compare it with the consensus growth in the grid: if the implied growth is higher, the market is more optimistic than analysts.</li>
+<li>Now experiment. Raise year-4 growth in the grid, or lower the discount rate by one point. Notice how sensitive the DCF is to the discount rate. That sensitivity is the real lesson.</li>
+</ol>
+</article>
+
+<article id="l-pitfalls">
+<h3>8. Common mistakes to avoid</h3>
+<ul>
+<li><b>False precision.</b> A fair value of $123.45 is really "somewhere between $100 and $150". Look at the range across scenarios and methods.</li>
+<li><b>Using the wrong method for the phase.</b> A high P/E for a company that is just turning profitable can be perfectly reasonable, and a low P/E for a shrinking company can be a trap.</li>
+<li><b>Ignoring debt.</b> Two companies with the same market cap can have very different enterprise values. Use EV-based ratios when debt is large.</li>
+<li><b>Trusting the terminal value blindly.</b> Check its share of the DCF. Keep terminal growth at or below long-run economic growth (2–3%).</li>
+<li><b>Treating analysts as facts.</b> Estimates change and are often too optimistic. The bear case is there for a reason.</li>
+<li><b>Forgetting the margin of safety.</b> Many investors only buy when the price is well below their estimate (for example 20–30%), to allow for mistakes.</li>
+</ul>
+<p class="tip">This tool is for learning and screening. It is not investment advice, and simplified models leave out many things a full analysis would cover.</p>
+</article>
+
+<article id="l-glossary">
+<h3>Glossary</h3>
+<dl class="defs">
+<dt>Beta</dt><dd>How strongly a stock moves with the overall market. 1 = like the market, above 1 = more volatile.</dd>
+<dt>CAGR</dt><dd>Compound annual growth rate: the steady yearly growth that would get from the start value to the end value.</dd>
+<dt>CAPM</dt><dd>Capital asset pricing model: required return = risk-free rate + beta × equity risk premium.</dd>
+<dt>Discount rate</dt><dd>The yearly return you require for holding the stock. Higher risk means a higher rate and a lower value today.</dd>
+<dt>Equity risk premium</dt><dd>The extra yearly return investors expect from stocks over safe government bonds, usually estimated at 4–5.5%.</dd>
+<dt>Fiscal year</dt><dd>The company's accounting year. It does not always end in December.</dd>
+<dt>Risk-free rate</dt><dd>The return on a safe government bond, usually the 10-year yield in the stock's currency.</dd>
+<dt>Shareholder yield</dt><dd>Dividends plus share buybacks ÷ market cap: the share of the price returned to owners each year.</dd>
+<dt>Terminal growth</dt><dd>The steady growth rate assumed forever after the forecast period.</dd>
+<dt>Terminal value</dt><dd>The value of all cash flows after the forecast period, compressed into one number.</dd>
+</dl>
+</article>
+</div></section>
+</div>
+</div>
+
 <footer class="band"><div class="wrap note">Sample tickers are fictional companies built to show each lifecycle phase. Models are simplified for screening and are not investment advice. Live data: EODHD (fundamentals, analyst estimates, price target, latest price). Tickers without an exchange suffix are looked up on US exchanges. Your edits are saved in this browser per ticker.</div></footer>
 </main>
 
@@ -437,6 +656,97 @@ async function loadLive(t){
 }
 </script>
 
+<script id="course">
+// Beginner course on the Learn tab. Inline formatting: **bold**. Blocks: p, list, key, example, demo, try, quiz.
+// "deeper" points to sections of the reference overview.
+const COURSE=[
+{id:'basics',title:'Part 1 · Valuation basics',intro:'No finance background needed. These lessons explain the ideas behind every number in the tool.',lessons:[
+ {id:'what-is-valuation',title:'Price, value and why they differ',summary:'What a share really is and how investors judge it.',min:4,deeper:['l-basics'],blocks:[
+  {t:'p',x:'A share is a small piece of a real business. If you own one share of a company with 100 million shares, you own one hundred-millionth of everything it earns, now and in the future.'},
+  {t:'p',x:'The **price** is what the market asks for that share today. It moves every second with news and mood. The **value** is your own estimate of what the share is worth, based on the cash the business will produce for its owners.'},
+  {t:'key',x:'Valuation means estimating future cash, deciding what it is worth today, and comparing the result with the price. If value is clearly above price, the stock may be cheap. If it is below, the market expects more than the business is likely to deliver.'},
+  {t:'p',x:'There are two families of methods, and the tool uses both:'},
+  {t:'list',items:['**Intrinsic value** (DCF, dividend discount model): forecast the cash the company will produce and convert it into today\'s money.','**Relative value** (multiples such as P/E or EV/Sales): compare the price with earnings or sales and judge whether that ratio is high or low for this kind of company.']},
+  {t:'example',title:'Example',x:['A coffee shop earns $50,000 profit a year, and you expect that to continue. Would you pay $1 million for it? That is 20 years of profit (a P/E of 20).','Whether that is a fair price depends on growth, risk and the alternatives. If a safe bond pays 5% a year, the shop must offer more than that to be worth the risk. That reasoning is what every valuation formalises.']},
+  {t:'quiz',q:'Your estimate of a share\'s value is $80 and the price is $100. What does that suggest?',o:['The stock is cheap','The market expects more than your estimate assumes','The company is losing money'],a:1,e:'A price above your value means the market is more optimistic than your assumptions. Either the market is too optimistic, or your assumptions are too cautious. The tool helps you find out which.'}]},
+ {id:'financials',title:'Reading the key numbers',summary:'Revenue, margins, EPS, free cash flow, net debt and EV.',min:6,deeper:['l-numbers'],blocks:[
+  {t:'p',x:'Every valuation starts with a few numbers from the company\'s financial statements:'},
+  {t:'list',items:['**Revenue**: all the money customers paid in a year. Its growth is the first sign of a growing business.','**Operating margin**: operating profit ÷ revenue, the cents of each sales dollar left after running the business.','**EPS**: net profit ÷ shares, the profit that belongs to one share.','**Free cash flow (FCF)**: cash from operations minus investment in equipment. Cash the company could hand to owners.','**EBITDA**: earnings before interest, taxes, depreciation and amortisation. A rough measure of operating cash generation.']},
+  {t:'p',x:'Two more numbers describe the whole company. **Market cap** = price × shares. **Enterprise value (EV)** = market cap + net debt (debt − cash). EV is what you would pay to buy the entire business, debts included.'},
+  {t:'key',x:'Profit can be shaped by accounting choices. Free cash flow is harder to dress up, so many investors trust it more. When profit and FCF tell very different stories, find out why.'},
+  {t:'try',steps:['Open the **LEVR** sample (Leverpoint Software).','Scroll to the **Reported** table under the five-year grid.','Find revenue, operating income and free cash flow for each year. Is the operating margin (operating income ÷ revenue) rising?'],go:'LEVR',label:'Open the LEVR sample'},
+  {t:'quiz',q:'Company A and B both have a market cap of $10 billion. A has $5 billion of net debt, B has $5 billion of net cash. Which has the higher enterprise value?',o:['A: $15 billion','B: $15 billion','They are the same'],a:0,e:'EV = market cap + net debt. A: 10 + 5 = 15. B: 10 − 5 = 5. Buying A means taking on its debt, so the whole business costs more.'}]},
+ {id:'time-value',title:'Money over time: discounting',summary:'Why $100 next year is worth less than $100 today.',min:5,deeper:['l-methods','l-glossary'],blocks:[
+  {t:'p',x:'A dollar today is worth more than a dollar in the future. You could invest today\'s dollar, and the future is uncertain. **Discounting** converts future money into today\'s value: value today = future amount ÷ (1 + r)^years.'},
+  {t:'p',x:'The **discount rate r** is the yearly return you require. Move the sliders:'},
+  {t:'demo',kind:'discount'},
+  {t:'p',x:'The tool builds the discount rate with the **CAPM** formula: risk-free rate + beta × equity risk premium. The risk-free rate is what a safe government bond pays. **Beta** measures how strongly the stock swings with the market. The **equity risk premium** (about 4–5.5%) is the extra return investors want for owning stocks.'},
+  {t:'key',x:'Higher risk means a higher discount rate, and a higher discount rate means a lower value today. Cash far in the future is hit hardest, which is why fast-growing companies react strongly to interest rates.'},
+  {t:'quiz',q:'With a 10% discount rate, roughly what is $100 received in 10 years worth today?',o:['$90','$61','$39'],a:2,e:'100 ÷ 1.1^10 ≈ $38.6. Discounting compounds, so distant cash loses value quickly.'}]},
+ {id:'multiples',title:'Multiples: P/E, PEG, EV/Sales and more',summary:'Quick price tags and when each one works.',min:7,deeper:['l-methods'],blocks:[
+  {t:'p',x:'A **multiple** divides the price (or EV) by a measure of the business. It answers: how many years of this measure am I paying for?'},
+  {t:'list',items:['**P/E** = price ÷ EPS. **Forward P/E** uses next year\'s expected EPS.','**PEG** = forward P/E ÷ EPS growth in %. A PEG near 1 is often called fair.','**P/S** and **EV/Sales**: price or EV ÷ revenue. These work even when the company is making losses.','**EV/EBITDA** and **P/FCF**: compare value with operating cash generation or with free cash flow.','**Rule of 40**: revenue growth % + FCF margin %. 40 or more is healthy for a growth company.']},
+  {t:'demo',kind:'pe'},
+  {t:'key',x:'A multiple is only "high" or "low" compared with something: the company\'s growth, its history, or similar companies. A P/E of 30 can be cheap for a company growing 30% a year and expensive for one growing 3%.'},
+  {t:'try',steps:['Open the **CAPR** sample (a slow-growing consumer company).','Look at the **Multiples** table: the P/E is about 18 and the dividend yield almost 3%.','Now open **HYPR** (hyper growth). Its P/E is empty because it has no profit. Which multiples are highlighted instead?'],go:'CAPR',label:'Open the CAPR sample'},
+  {t:'quiz',q:'A company has a forward P/E of 40 and expected EPS growth of 40% a year. What is its PEG?',o:['0.4','1.0','16'],a:1,e:'PEG = 40 ÷ 40 = 1.0. The high P/E is in line with the high growth.'}]},
+ {id:'dcf',title:'The discounted cash flow (DCF)',summary:'Forecast cash, discount it, add a terminal value.',min:7,deeper:['l-methods'],blocks:[
+  {t:'p',x:'A **DCF** values the business as all its future free cash flow in today\'s money. There are three steps:'},
+  {t:'list',items:['Forecast revenue and the free cash flow margin for each year, usually 5 to 10 years.','Discount each year\'s FCF with the discount rate.','Add a **terminal value** for all later years, assuming slow, steady growth forever. Then subtract net debt and divide by the number of shares.']},
+  {t:'demo',kind:'dcf'},
+  {t:'key',x:'Small changes in the discount rate or terminal growth move a DCF a lot. Treat the result as a range, and check the **terminal value share**: above about 70%, most of the value rests on the distant future.'},
+  {t:'try',steps:['Open **LEVR** and find the **Discounted cash flow** panel.','Note the value, then raise the risk-free rate by 1 percentage point. How much does the value fall?','Press **Reset** next to the input to return to the default.'],go:'LEVR',label:'Open the LEVR sample'},
+  {t:'quiz',q:'A DCF shows that 80% of the value comes from the terminal value. What does that mean?',o:['The result is very reliable','The result depends mostly on long-run assumptions, so treat it with care','The company has no debt'],a:1,e:'When most of the value lies beyond the forecast years, the growth and discount rate assumed for the distant future dominate the answer.'}]},
+ {id:'ddm-reverse',title:'Dividend model and reverse DCF',summary:'Valuing dividends, and asking what the price already assumes.',min:5,deeper:['l-methods'],blocks:[
+  {t:'p',x:'The **dividend discount model (DDM)** values a share as all its future dividends in today\'s money. The tool uses two stages: dividends grow with expected earnings for a few years, then at a steady terminal rate. It suits mature companies that pay reliable dividends.'},
+  {t:'p',x:'The **reverse DCF** turns the question around. Instead of guessing fair value, it finds the revenue growth that makes the DCF equal today\'s price. You then judge whether that growth is realistic.'},
+  {t:'example',title:'Example',x:['A start-up\'s price implies 45% revenue growth a year for ten years. Very few companies have ever done that.','Unless you have strong reasons to expect it, the price already assumes a near-perfect outcome.']},
+  {t:'key',x:'For young, uncertain companies, a reverse DCF is often more useful than a fair value: it is easier to judge an assumption than to invent a precise forecast.'},
+  {t:'try',steps:['Open **HYPR** and look at the **Reverse DCF** panel.','Compare the implied growth with the consensus growth in the five-year grid.','Does the price assume more or less than analysts expect?'],go:'HYPR',label:'Open the HYPR sample'},
+  {t:'quiz',q:'A company pays no dividend. Which method should you skip?',o:['Reverse DCF','EV/Sales','Dividend discount model'],a:2,e:'The DDM values dividends. Without dividends it has nothing to value.'}]}]},
+{id:'using',title:'Part 2 · Using the tool step by step',intro:'A guided tour of every part of the Valuation tab, with a task to do in the tool in each lesson.',lessons:[
+ {id:'tool-tour',title:'A first tour: search, lifecycle and fair value',summary:'Find a company and read the top of the page.',min:5,deeper:['l-howto'],blocks:[
+  {t:'p',x:'Type a company name or ticker in the search bar and pick it from the list. The five fictional samples (NOVA, HYPR, LEVR, CAPR, DCLN) work offline and show one company per lifecycle phase, so they are ideal for practice.'},
+  {t:'p',x:'The top of the page has two panels:'},
+  {t:'list',items:['**Lifecycle phase**: where the company is in its life, how confident the classification is, and which methods suit it (highlighted chips).','**Fair value by method**: one row per method. The bar runs from the bear value to the bull value, the mark shows the selected scenario, and the dashed line is today\'s price. Dimmed rows suit this phase less.']},
+  {t:'key',x:'Read the fair-value chart against the dashed line. Marks well to the right of it suggest the stock may be cheap, and marks to the left suggest it may be expensive. Trust the highlighted rows most.'},
+  {t:'try',steps:['Search for **LEVR** and select it.','Read the lifecycle phase and its confidence.','In the fair-value chart, count how many highlighted methods sit above the price line.'],go:'LEVR',label:'Open the LEVR sample'},
+  {t:'quiz',q:'In the fair-value chart, what does the dashed vertical line show?',o:['The analyst price target','Today\'s share price','The average of all methods'],a:1,e:'The dashed line is the current price. Each method\'s bar and mark are read against it.'}]},
+ {id:'lifecycle',title:'Lifecycle phases: choosing the right method',summary:'Why a start-up and a dividend payer need different measures.',min:6,deeper:['l-life'],blocks:[
+  {t:'p',x:'Companies move through five phases, and the right measuring tool changes with them:'},
+  {t:'list',items:['**Start-up**: small revenue, big losses. Use EV/Sales, P/S and reverse DCF.','**Hyper growth**: revenue growing above about 25%, thin margins. Use EV/Sales, the Rule of 40, reverse DCF and a long DCF.','**Operating leverage**: 8–25% growth with widening margins. Use forward P/E, PEG, EV/EBITDA, P/FCF and DCF.','**Capital return**: slow growth, high margins, dividends and buybacks. Use P/E, P/FCF, DDM and DCF.','**Decline**: shrinking revenue. Use EV/EBITDA, P/FCF and DCF, and watch the debt.']},
+  {t:'p',x:'The tool scores each phase from revenue size, past and expected growth, operating margin and its trend, and how much cash is returned to shareholders. It picks the highest score and names the next closest phase.'},
+  {t:'key',x:'Treat the classification as a starting point. If a company sits between two phases (low confidence), look at the methods for both.'},
+  {t:'try',steps:['Open **NOVA**, then **CAPR**, then **DCLN**.','For each, note the phase and which chips are highlighted.','Why is P/E crossed out for NOVA but highlighted for CAPR?'],go:'NOVA',label:'Open the NOVA sample'},
+  {t:'quiz',q:'A company grows revenue 40% a year and still makes losses. Which multiple fits best?',o:['P/E','EV/Sales','Dividend yield'],a:1,e:'Without profit, P/E has nothing to measure and there is no dividend. EV/Sales works on revenue, which this company has.'}]},
+ {id:'scenarios',title:'Scenarios and the five-year grid',summary:'Bear, consensus and bull estimates, and how to edit them.',min:7,deeper:['l-analysts'],blocks:[
+  {t:'p',x:'Analysts publish revenue and EPS forecasts. The data gives the lowest, average and highest estimate for each year. **Bear** uses the most pessimistic analyst, **Consensus** the average, and **Bull** the most optimistic. Switch between them with the buttons under the company name.'},
+  {t:'p',x:'The **five-year grid** shows revenue, growth %, EPS and the implied share price for each scenario and year. Plain cells come from analysts. *Italic* cells are extrapolated by the tool, because analysts rarely look more than two or three years ahead. Highlighted cells are your own edits.'},
+  {t:'list',items:['Change a **growth %** and that year\'s revenue updates. Change **revenue** and its growth % updates.','Extrapolated years build on your change. Later analyst years keep their own revenue.','Clear a cell to restore the default. The year-5 growth and margin below the grid control the extrapolation.']},
+  {t:'key',x:'The gap between bear and bull shows how much experts disagree. A stock that only looks attractive in the bull case carries more risk than one that still looks fine in the bear case.'},
+  {t:'try',steps:['Open **LEVR** and switch to **Bear**. Watch the marks in the fair-value chart move.','In the grid, set consensus growth for the last year to 15%. Does the projected price change?','Clear the cell to restore the default.'],go:'LEVR',label:'Open the LEVR sample'},
+  {t:'quiz',q:'Which cells in the grid are extrapolated by the tool rather than taken from analysts?',o:['Cells in italics','Highlighted cells','Every cell in the bull row'],a:0,e:'Italic cells are extrapolated. Highlighted cells are your edits, and plain cells are analyst estimates.'}]},
+ {id:'inputs',title:'Changing model inputs with confidence',summary:'Defaults, their sources, and testing what matters.',min:6,deeper:['l-howto'],blocks:[
+  {t:'p',x:'Every model input can be changed: risk-free rate, beta, equity risk premium, terminal growth, FCF margins, forecast years, dividend inputs and target multiples. Under each input the tool shows its **default and where it comes from**. Each panel also has a **Which data is used and why** section.'},
+  {t:'p',x:'Target multiples have buttons to use the stock\'s **current** multiple or the multiple implied by the **analyst price target**. Use these to compare views quickly.'},
+  {t:'key',x:'Change one input at a time and watch how far the result moves. The inputs that move it most are the ones worth researching. Use **Reset** next to an input, or "Reset all my edits", to return to the defaults. Edits are saved in your browser for each ticker.'},
+  {t:'try',steps:['Open **CAPR** and find the **Dividend discount model** panel.','Change the stage-1 dividend growth from its default to 5%. How does the value change?','Open "Which data is used and why" in the DCF panel and read where the discount rate comes from.'],go:'CAPR',label:'Open the CAPR sample'},
+  {t:'quiz',q:'You want to know which assumption matters most for a DCF. What is the best approach?',o:['Change all inputs at once','Change one input at a time and compare how much the value moves','Only look at the default result'],a:1,e:'Changing one input at a time isolates its effect. That is a simple sensitivity analysis.'}]}]},
+{id:'practice',title:'Part 3 · Putting it into practice',intro:'A repeatable routine, and the mistakes that cost beginners the most.',lessons:[
+ {id:'routine',title:'A 10-minute valuation routine',summary:'A checklist to run on any stock.',min:5,deeper:['l-howto','l-example'],blocks:[
+  {t:'p',x:'Use this routine every time you look at a new stock:'},
+  {t:'list',items:['**1. Phase:** what lifecycle phase is it in, and do you agree?','**2. Price check:** where do the highlighted methods sit against the price line?','**3. Expectations:** what growth does the reverse DCF imply, and is it realistic compared with the grid and the company\'s history?','**4. Scenarios:** does the stock still look reasonable in the bear case?','**5. Sensitivity:** which one or two inputs move the value most? Do you have a view on them?','**6. Margin of safety:** is the price far enough below your value to allow for mistakes (often 20–30%)?']},
+  {t:'try',steps:['Run the routine on **HYPR**.','Write down your answers to the six questions.','Repeat with **CAPR** and compare: which one has the clearer case?'],go:'HYPR',label:'Open the HYPR sample'},
+  {t:'quiz',q:'Why look at the bear case before deciding?',o:['Because it is always right','To see whether the investment still works if things go worse than expected','Because analysts are always too pessimistic'],a:1,e:'A good investment should not depend on everything going right. The bear case shows the downside you are accepting.'}]},
+ {id:'mistakes',title:'Common mistakes and the margin of safety',summary:'Avoid the traps that catch most beginners.',min:5,deeper:['l-pitfalls'],blocks:[
+  {t:'list',items:['**False precision**: a fair value of $123.45 really means "about $100–150".','**Wrong method for the phase**: a low P/E on a shrinking company can be a trap, and a high P/E on a company just turning profitable can be fine.','**Ignoring debt**: compare EV-based ratios when debt is large.','**Trusting the terminal value**: keep terminal growth at or below 2–3%.','**Treating analysts as facts**: estimates change and lean optimistic.']},
+  {t:'key',x:'Valuation is a way to think clearly about a business, not a machine that prints the answer. The **margin of safety**, buying well below your estimate of value, is your protection against the mistakes you will make.'},
+  {t:'p',x:'This tool is for learning and screening. It is not investment advice. Use the **Reference overview** whenever you want to look up a term again.'},
+  {t:'quiz',q:'Your DCF gives $50 and the stock trades at $48. What does a margin-of-safety investor conclude?',o:['Buy: it is cheaper than fair value','The gap is too small to cover estimation errors','Sell immediately'],a:1,e:'A 4% gap is well within the uncertainty of any valuation. Most value investors want a clearly larger discount.'}]}]}];
+const LESSONS=COURSE.flatMap(p=>p.lessons);
+const TOTAL_MIN=LESSONS.reduce((a,l)=>a+l.min,0);
+</script>
+
 <script id="ui">
 {
 const $=id=>document.getElementById(id);
@@ -523,9 +833,9 @@ function buildGrid(){
   const E=C2.estimates;
   const head=`<tr><th>Fiscal year</th>${E.map(e=>`<th>${esc(e.year)}</th>`).join('')}</tr><tr class="srcrow"><td>Basis</td>${E.map((e,i)=>`<td id="src_${i}"></td>`).join('')}</tr>`;
   const sec=(t)=>`<tr class="sec"><td colspan="${E.length+1}">${t}</td></tr>`;
-  const inRow=(m,s,lab)=>`<tr data-s="${s}"><td>${lab}, ${SCN[s].toLowerCase()}</td>${E.map(e=>`<td><input class="cell" type="number" inputmode="decimal" step="${m==='eps'?0.01:1}" data-key="${m}|${e.year}|${s}" aria-label="${lab} ${SCN[s]} ${e.year}"></td>`).join('')}</tr>`;
+  const inRow=(m,s,lab)=>`<tr data-s="${s}"><td>${lab}, ${SCN[s].toLowerCase()}</td>${E.map(e=>`<td><input class="cell" type="number" inputmode="decimal" step="${m==='eps'?0.01:m==='gr'?0.1:1}" data-key="${m}|${e.year}|${s}" aria-label="${lab} ${SCN[s]} ${e.year}"></td>`).join('')}</tr>`;
   const outRow=(m,s,lab)=>`<tr data-s="${s}"><td>${lab}, ${SCN[s].toLowerCase()}</td>${E.map((e,i)=>`<td id="${m}_${i}_${s}"></td>`).join('')}</tr>`;
-  $('grid').innerHTML=head+sec(`Revenue (${esc(cur)} millions)`)+SCS.map(s=>inRow('rev',s,'Revenue')).join('')+sec('Revenue growth')+SCS.map(s=>outRow('gr',s,'Growth')).join('')+sec(`EPS (${esc(cur)})`)+SCS.map(s=>inRow('eps',s,'EPS')).join('')+sec('Implied share price at year end')+SCS.map(s=>outRow('px',s,'Price')).join('');
+  $('grid').innerHTML=head+sec(`Revenue (${esc(cur)} millions)`)+SCS.map(s=>inRow('rev',s,'Revenue')).join('')+sec('Revenue growth (%)')+SCS.map(s=>inRow('gr',s,'Growth')).join('')+sec(`EPS (${esc(cur)})`)+SCS.map(s=>inRow('eps',s,'EPS')).join('')+sec('Implied share price at year end')+SCS.map(s=>outRow('px',s,'Price')).join('');
 }
 function syncGrid(){
   const E=C2.estimates,L=last(C2.history);
@@ -534,15 +844,15 @@ function syncGrid(){
     $('src_'+i).textContent=any?`Analysts${e.analysts?` (${e.analysts})`:''}`:'Extrapolated';
     SCS.forEach(s=>{
       const prev=i?E[i-1].revenue[s]:L.revenue;
-      $(`gr_${i}_${s}`).textContent=pct(e.revenue[s]/prev-1);
       const p=priceAt(C2,e,s,{pe:V('pe'),es:V('es')},phase);
       $(`px_${i}_${s}`).textContent=money(p.v);
     });
   });
   document.querySelectorAll('#grid .cell').forEach(el=>{
     const [m,y,s]=el.dataset.key.split('|'),e=E.find(r=>String(r.year)===y);
-    const v=m==='rev'?e.revenue[s]:e.eps[s],src=e.src[s][m];
-    if(document.activeElement!==el)el.value=v==null?'':m==='eps'?v.toFixed(2):Math.abs(v)>=1000?v.toFixed(0):v.toFixed(1);
+    const i=E.indexOf(e),prev=i?E[i-1].revenue[s]:L.revenue;
+    const v=m==='rev'?e.revenue[s]:m==='gr'?(prev>0?(e.revenue[s]/prev-1)*100:null):e.eps[s],src=e.src[s][m==='gr'?'rev':m];
+    if(document.activeElement!==el)el.value=v==null||!isFinite(v)?'':m==='eps'?v.toFixed(2):m==='gr'?v.toFixed(1):Math.abs(v)>=1000?v.toFixed(0):v.toFixed(1);
     el.className='cell '+src;
     el.title=src==='analyst'?'Analyst estimate':src==='model'?'Extrapolated by the tool':'Your edit (clear to restore)';
   });
@@ -733,7 +1043,14 @@ document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',(
 document.addEventListener('input',e=>{
   const el=e.target;if(!C)return;
   if(el.dataset.k){const f=FK[el.dataset.k],v=fromIn(f,el.value);if(v==null)delete Ov[f.k];else Ov[f.k]=v;save();render()}
-  else if(el.classList.contains('cell')){const v=parseFloat(el.value);if(el.value.trim()===''||!isFinite(v))delete O[el.dataset.key];else O[el.dataset.key]=v;save();render()}
+  else if(el.classList.contains('cell')){
+    const v=parseFloat(el.value),[m,y,s]=el.dataset.key.split('|'),blank=el.value.trim()===''||!isFinite(v);
+    if(m==='gr'){
+      // a growth edit is stored as that year's revenue, so revenue and growth always agree
+      const rk=`rev|${y}|${s}`,E=C2.estimates,i=E.findIndex(r=>String(r.year)===y),prev=i>0?E[i-1].revenue[s]:last(C2.history).revenue;
+      if(blank)delete O[rk];else if(v>-100)O[rk]=prev*(1+v/100);
+    }else if(blank)delete O[el.dataset.key];else O[el.dataset.key]=v;
+    save();render()}
 });
 document.addEventListener('focusout',e=>{if(C&&(e.target.dataset.k||e.target.classList.contains('cell')))setTimeout(render,0)});
 document.addEventListener('click',e=>{
@@ -743,6 +1060,70 @@ document.addEventListener('click',e=>{
   else if(b.id==='resetall'){O={};Ov={};save();render()}
 });
 $('apply').addEventListener('click',()=>{try{const c=JSON.parse($('json').value);if(!c.history||c.history.length<2||!c.price||!c.shares)throw new Error('needs price, shares and at least two years of history');c.estimates=c.estimates||[];c.netDebt=c.netDebt||0;c.sample=false;c.source=c.source||'pasted data';msg('Custom data applied.');setCompany(c)}catch(e){msg('Could not apply data: '+e.message)}});
+// ---- views: #tool, #learn (course), #lesson-<id>, #overview (reference)
+const LKEY='sv_learn_done';
+let lDone=new Set();try{const v=JSON.parse(store.get(LKEY)||'[]');if(Array.isArray(v))lDone=new Set(v.filter(x=>typeof x==='string'))}catch(e){}
+const rich=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*]+)\*/g,'$1<i>$2</i>');
+const REFT={'l-basics':'Basics','l-numbers':'Key numbers','l-methods':'Methods','l-life':'Lifecycle','l-analysts':'Analysts & scenarios','l-howto':'Using the tool','l-example':'Worked example','l-pitfalls':'Pitfalls','l-glossary':'Glossary'};
+function markDone(id,v){if(v)lDone.add(id);else lDone.delete(id);store.set(LKEY,JSON.stringify([...lDone]))}
+const DEMOS={
+ discount:{h:`<div class="dm"><label>Amount received later<output id="dm_a">$100</output><input type="range" id="dm_ai" min="10" max="1000" step="10" value="100"></label><label>Years from now<output id="dm_y"></output><input type="range" id="dm_yi" min="1" max="30" value="10"></label><label>Discount rate<output id="dm_r"></output><input type="range" id="dm_ri" min="1" max="15" step="0.5" value="8"></label></div><p>Worth today: <span class="out" id="dm_o"></span></p><p class="note" id="dm_n"></p>`,
+  run(){const a=+$('dm_ai').value,y=+$('dm_yi').value,r=+$('dm_ri').value/100,pv=a/(1+r)**y;$('dm_a').textContent='$'+a;$('dm_y').textContent=y+' years';$('dm_r').textContent=(r*100).toFixed(1)+'%';$('dm_o').textContent='$'+pv.toFixed(2);$('dm_n').textContent=`$${a} in ${y} years is worth ${(pv/a*100).toFixed(0)}% of its face value today. Double the years or raise the rate and see how fast that shrinks.`}},
+ pe:{h:`<div class="dm"><label>Share price<output id="dp_p"></output><input type="range" id="dp_pi" min="10" max="300" step="1" value="120"></label><label>EPS next year<output id="dp_e"></output><input type="range" id="dp_ei" min="0.5" max="15" step="0.1" value="4"></label><label>EPS growth per year<output id="dp_g"></output><input type="range" id="dp_gi" min="1" max="50" step="1" value="15"></label></div><p>Forward P/E <span class="out" id="dp_pe"></span> · earnings yield <span class="out" id="dp_y"></span> · PEG <span class="out" id="dp_peg"></span></p><p class="note" id="dp_n"></p>`,
+  run(){const p=+$('dp_pi').value,e=+$('dp_ei').value,g=+$('dp_gi').value,pe=p/e,peg=pe/g;$('dp_p').textContent='$'+p;$('dp_e').textContent='$'+e.toFixed(2);$('dp_g').textContent=g+'%';$('dp_pe').textContent=pe.toFixed(1)+'×';$('dp_y').textContent=(100/pe).toFixed(1)+'%';$('dp_peg').textContent=peg.toFixed(2);$('dp_n').textContent=`You pay ${pe.toFixed(0)} years of next year's profit. ${peg<0.8?'A PEG well below 1 looks cheap for this growth, if the growth is real.':peg<=1.5?'A PEG near 1 is often called fair for this growth.':'A PEG well above 1 means you pay a lot for each point of growth.'}`}},
+ dcf:{h:`<div class="dm"><label>Free cash flow growth, years 1–5<output id="dd_g"></output><input type="range" id="dd_gi" min="-5" max="30" step="1" value="10"></label><label>Discount rate<output id="dd_r"></output><input type="range" id="dd_ri" min="5" max="14" step="0.5" value="9"></label><label>Terminal growth<output id="dd_t"></output><input type="range" id="dd_ti" min="0" max="4" step="0.5" value="2.5"></label></div><p>A company with $100M free cash flow today is worth <span class="out" id="dd_o"></span></p><p class="note" id="dd_n"></p>`,
+  run(){const g=+$('dd_gi').value/100,r=+$('dd_ri').value/100,t=+$('dd_ti').value/100;let f=100,pv=0;for(let i=1;i<=5;i++){f*=1+g;pv+=f/(1+r)**i}const tv=f*(1+t)/(r-t)/(1+r)**5,v=pv+tv;$('dd_g').textContent=(g*100).toFixed(0)+'%';$('dd_r').textContent=(r*100).toFixed(1)+'%';$('dd_t').textContent=(t*100).toFixed(1)+'%';$('dd_o').textContent='$'+(v/1000).toFixed(2)+'B';$('dd_n').textContent=`Years 1–5 contribute $${pv.toFixed(0)}M, the terminal value $${tv.toFixed(0)}M (${(tv/v*100).toFixed(0)}% of the total). Move the discount rate by one point and watch the total.`}}};
+function block(b){
+  if(b.t==='p')return `<p>${rich(b.x)}</p>`;
+  if(b.t==='list')return `<ul>${b.items.map(i=>`<li>${rich(i)}</li>`).join('')}</ul>`;
+  if(b.t==='key')return `<div class="ln-box ln-key"><span class="ln-tag">Key idea</span><p>${rich(b.x)}</p></div>`;
+  if(b.t==='example')return `<div class="ln-box"><span class="ln-tag">${esc(b.title)}</span>${b.x.map(x=>`<p>${rich(x)}</p>`).join('')}</div>`;
+  if(b.t==='demo')return `<div class="ln-box ln-demo" data-demo="${b.kind}"><span class="ln-tag">Try the numbers</span>${DEMOS[b.kind].h}</div>`;
+  if(b.t==='try')return `<div class="ln-box ln-try"><span class="ln-tag">Try it in the tool</span><ol>${b.steps.map(x=>`<li>${rich(x)}</li>`).join('')}</ol><button type="button" class="tryit" data-try="${esc(b.go)}">${esc(b.label)} →</button></div>`;
+  if(b.t==='quiz')return `<div class="ln-box ln-quiz"><span class="ln-tag">Check yourself</span><p class="ln-q">${rich(b.q)}</p><div class="ln-opts" role="group">${b.o.map((o,i)=>`<button type="button" data-q="${i}">${rich(o)}</button>`).join('')}</div><p class="ln-fb" hidden></p></div>`;
+  return '';
+}
+function renderToc(cur){
+  const pc=Math.round(lDone.size/LESSONS.length*100);
+  $('ln-toc').innerHTML=`<button type="button" class="ln-home${cur?'':' btnp'}" data-go="">Course overview</button><div class="ln-progress" aria-label="${pc}% complete"><span style="width:${pc}%"></span></div><span class="note">${lDone.size} of ${LESSONS.length} lessons done</span>`+COURSE.map(p=>`<span class="pt">${esc(p.title.split(' · ')[1])}</span><ol>${p.lessons.map(l=>`<li class="${l.id===cur?'on':''}"><a href="#lesson-${l.id}"><span class="ck">${lDone.has(l.id)?'✓':''}</span><span>${esc(l.title)}</span></a></li>`).join('')}</ol>`).join('');
+}
+function renderCourse(cur){
+  renderToc(cur);
+  const L=LESSONS.find(l=>l.id===cur);
+  if(!L){
+    const first=LESSONS.find(l=>!lDone.has(l.id));
+    $('ln-main').innerHTML=`<h3>Learn to value a stock</h3><p>A beginner course in ${LESSONS.length} lessons, about ${TOTAL_MIN} minutes in total. You will learn how investors judge what a share is worth and how to use every part of this tool properly. Each lesson has examples, often a small calculator to play with, a task to do in the tool, and a quick question to check yourself.</p><div class="ln-start">${first?`<button type="button" class="btnp" data-go="lesson-${first.id}">${lDone.size?`Continue: ${esc(first.title)} →`:'Start the course →'}</button>`:'<b class="up">✓ Course completed</b>'}<span class="note">${lDone.size} of ${LESSONS.length} lessons done · progress is saved in this browser</span></div>`+COURSE.map(p=>`<h4>${esc(p.title)}</h4><p class="note">${esc(p.intro)}</p><div class="ln-cards">${p.lessons.map(l=>`<button type="button" class="ln-card${lDone.has(l.id)?' done':''}" data-go="lesson-${l.id}"><span class="num">${lDone.has(l.id)?'✓':LESSONS.indexOf(l)+1}</span><span><b>${esc(l.title)}</b><span class="note">${esc(l.summary)} · ${l.min} min</span></span></button>`).join('')}</div>`).join('')+`<p class="note" style="margin-top:20px">Already know the basics? The <a href="#overview">reference overview</a> covers everything on one page.</p>`;
+    return;
+  }
+  const i=LESSONS.indexOf(L),prev=LESSONS[i-1],next=LESSONS[i+1],part=COURSE.find(p=>p.lessons.includes(L));
+  $('ln-main').innerHTML=`<span class="note">${esc(part.title)} · Lesson ${i+1} of ${LESSONS.length} · about ${L.min} min</span><h3>${esc(L.title)}</h3>`+L.blocks.map(block).join('')+(L.deeper?`<p class="ln-deeper"><b>Go deeper in the reference overview:</b> ${L.deeper.map(d=>`<a href="#overview" data-ref="${d}">${esc(REFT[d]||d)}</a>`).join(' · ')}</p>`:'')+`<div class="ln-nav"><a href="${prev?'#lesson-'+prev.id:'#learn'}">← ${esc(prev?prev.title:'Course overview')}</a><label><input type="checkbox" id="ln-done" ${lDone.has(L.id)?'checked':''}> Mark lesson as done</label><button type="button" class="btnp" data-next="${next?'lesson-'+next.id:''}">${next?`Next: ${esc(next.title)} →`:'Finish course ✓'}</button></div>`;
+  $('ln-main').querySelectorAll('.ln-demo').forEach(d=>{const D=DEMOS[d.dataset.demo];d.addEventListener('input',D.run);D.run()});
+  $('ln-done').addEventListener('change',e=>{markDone(L.id,e.target.checked);renderToc(cur)});
+}
+$('view-learn').addEventListener('click',e=>{
+  const q=e.target.closest('.ln-opts button');
+  if(q){const box=q.closest('.ln-quiz'),L=LESSONS.find(l=>location.hash==='#lesson-'+l.id),qs=L.blocks.filter(b=>b.t==='quiz'),k=[...$('ln-main').querySelectorAll('.ln-quiz')].indexOf(box),B=qs[k],pick=+q.dataset.q;
+    box.querySelectorAll('.ln-opts button').forEach((b,j)=>{b.className=j===B.a?'right':j===pick?'wrong':'dim';b.setAttribute('aria-pressed',j===pick)});
+    const fb=box.querySelector('.ln-fb');fb.hidden=false;fb.className='ln-fb '+(pick===B.a?'right':'wrong');fb.innerHTML=`<b>${pick===B.a?'Correct.':'Not quite.'}</b> ${rich(B.e)}`;return}
+  const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go||'learn';return}
+  const n=e.target.closest('[data-next]');if(n){const L=LESSONS.find(l=>location.hash==='#lesson-'+l.id);if(L)markDone(L.id,true);location.hash=n.dataset.next||'learn';return}
+  const r=e.target.closest('[data-ref]');if(r){e.preventDefault();location.hash='overview';setTimeout(()=>{const t=$(r.dataset.ref);if(t)t.scrollIntoView()},30);return}
+  const t=e.target.closest('.tryit');if(t){location.hash='tool';analyse(t.dataset.try);return}
+  const a=e.target.closest('.toc a');if(a){e.preventDefault();const el=$(a.dataset.to);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+});
+function route(){
+  const h=location.hash.slice(1),lesson=h.startsWith('lesson-')?h.slice(7):null;
+  const learn=h==='learn'||h==='overview'||!!lesson,ref=h==='overview';
+  $('view-learn').hidden=!learn;$('view-tool').hidden=learn;
+  $('tab-learn').toggleAttribute('aria-current',learn);$('tab-tool').toggleAttribute('aria-current',!learn);
+  (learn?$('tab-learn'):$('tab-tool')).setAttribute('aria-current','page');
+  $('learn-course').hidden=ref;$('learn-ref').hidden=!ref;
+  $('sub-course').toggleAttribute('aria-current',!ref);$('sub-ref').toggleAttribute('aria-current',ref);
+  (ref?$('sub-ref'):$('sub-course')).setAttribute('aria-current','page');
+  if(learn&&!ref)renderCourse(lesson&&LESSONS.some(l=>l.id===lesson)?lesson:null);
+  if(!learn&&phase)drawLc(phase);
+}
+window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});route();
 const start=store.get('sv_last');if(start&&!SAMPLES.some(s=>s.ticker===start)){setCompany(SAMPLES[2]);analyse(start)}else analyse(start||'LEVR');
 }
 </script>
